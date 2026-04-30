@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LifesFood — BTP Control Tower</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   LIFESFOOD CONTROL TOWER — EXECUTIVE EDITION
+   Design: editorial-meets-bloomberg-terminal
+   Type: Fraunces (display), Inter (UI), JetBrains Mono (numbers)
+   Palette: paper white + ink black + signal red/amber/green
+   ═══════════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Paper / ink */
+  --paper:       #FAFAF7;
+  --paper-2:     #F4F3EE;
+  --surface:     #FFFFFF;
+  --surface-alt: #FBFAF6;
+  --ink:         #0F0E0C;
+  --ink-2:       #2A2825;
+  --ink-3:       #57544E;
+  --ink-4:       #8B8780;
+  --ink-5:       #BAB6AC;
+  --line:        #E8E5DC;
+  --line-2:      #D6D2C7;
+  --line-3:      #C5C0B3;
+
+  /* Signal (CFO-grade — muted, not garish) */
+  --red:         #B53329;
+  --red-2:       #DC4538;
+  --red-bg:      #FBEDEB;
+  --red-bd:      #F2C5BF;
+  --amber:       #B8761B;
+  --amber-2:     #D89426;
+  --amber-bg:    #FBF3E0;
+  --amber-bd:    #EDD89B;
+  --green:       #2E6B3D;
+  --green-2:     #3D8650;
+  --green-bg:    #ECF3EE;
+  --green-bd:    #BFD8C5;
+  --blue:        #1F4D8C;
+  --blue-bg:     #EDF1F8;
+
+  /* Accent — Lifes Food brand green */
+  --brand:       #14543A;
+  --brand-2:     #1E7A53;
+  --brand-bg:    #EBF1ED;
+  --gold:        #A88932;
+
+  /* Typography */
+  --display:     'Fraunces', Georgia, serif;
+  --ui:          'Inter', -apple-system, sans-serif;
+  --mono:        'JetBrains Mono', monospace;
+
+  /* Layout */
+  --sb:          224px;
+  --tb:          56px;
+
+  /* Shadows — soft, paper-like */
+  --sh-1:        0 1px 0 rgba(15,14,12,.04), 0 1px 2px rgba(15,14,12,.05);
+  --sh-2:        0 2px 4px rgba(15,14,12,.04), 0 8px 16px rgba(15,14,12,.06);
+  --sh-3:        0 4px 8px rgba(15,14,12,.06), 0 16px 32px rgba(15,14,12,.10);
+  --sh-press:    inset 0 1px 2px rgba(15,14,12,.08);
+
+  /* Radius */
+  --r:           4px;
+  --r-2:         8px;
+  --r-3:         12px;
+}
+html{font-size:14px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:var(--ui);background:var(--paper);color:var(--ink);line-height:1.5;min-height:100vh;
+  font-feature-settings:"ss01","cv11","tnum";
+}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+
+/* Subtle paper texture */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(circle at 25% 35%,rgba(15,14,12,.012) 0,transparent 40%),
+                   radial-gradient(circle at 75% 65%,rgba(15,14,12,.012) 0,transparent 40%);
+}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:99px;border:2px solid var(--paper)}
+::-webkit-scrollbar-thumb:hover{background:var(--ink-5)}
+
+/* ═══════ LAYOUT ═══════ */
+.shell{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* ═══════ SIDEBAR ═══════ */
+.sb{
+  width:var(--sb);
+  background:linear-gradient(178deg,#0F0E0C 0%,#1A1815 100%);
+  color:#fff;position:fixed;inset:0 auto 0 0;
+  display:flex;flex-direction:column;z-index:60;
+  border-right:1px solid #000;
+}
+.sb::after{
+  content:"";position:absolute;top:0;right:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(168,137,50,.3) 30%,rgba(168,137,50,.3) 70%,transparent);
+}
+.sb-brand{padding:22px 20px 18px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sb-mark{
+  display:flex;align-items:center;gap:9px;margin-bottom:6px;
+}
+.sb-logo{
+  width:24px;height:24px;border-radius:50%;
+  background:linear-gradient(135deg,#1E7A53 0%,#14543A 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-style:italic;font-weight:600;font-size:13px;color:#fff;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 1px 2px rgba(0,0,0,.3);
+}
+.sb-name{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.5px;color:#fff}
+.sb-sub{font-size:9.5px;font-weight:600;letter-spacing:2.4px;text-transform:uppercase;
+  color:#A88932;margin-top:1px}
+
+.sb-clock{
+  padding:14px 20px;border-bottom:1px solid rgba(255,255,255,.05);
+}
+.sb-time{
+  font-family:var(--mono);font-size:22px;font-weight:500;
+  color:rgba(255,255,255,.92);letter-spacing:-.5px;line-height:1;
+  font-variant-numeric:tabular-nums;
+}
+.sb-date{font-family:var(--mono);font-size:10.5px;color:#78716c;margin-top:5px;letter-spacing:.3px;text-transform:uppercase}
+
+.sb-nav{padding:10px;flex:1;overflow-y:auto}
+.sb-grp{
+  font-size:9px;font-weight:700;letter-spacing:2.4px;text-transform:uppercase;
+  color:#57534e;padding:14px 10px 6px;
+}
+.sb-link{
+  display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:var(--r);
+  cursor:pointer;font-size:13px;color:#a8a29e;transition:all .15s ease;margin-bottom:1px;
+  position:relative;
+}
+.sb-link::before{
+  content:"";position:absolute;left:-10px;top:50%;transform:translateY(-50%);
+  width:3px;height:0;background:var(--gold);border-radius:0 2px 2px 0;
+  transition:height .2s ease;
+}
+.sb-link:hover{background:rgba(255,255,255,.04);color:rgba(255,255,255,.85)}
+.sb-link.on{background:rgba(168,137,50,.08);color:#fff;font-weight:500}
+.sb-link.on::before{height:18px}
+.sb-link svg{width:15px;height:15px;flex-shrink:0;opacity:.65}
+.sb-link.on svg{opacity:1;color:var(--gold)}
+.sb-pill{
+  margin-left:auto;font-family:var(--mono);font-size:10px;font-weight:600;
+  padding:1.5px 6.5px;border-radius:99px;min-width:20px;text-align:center;
+  font-variant-numeric:tabular-nums;letter-spacing:.2px;
+}
+.sb-pill.r{background:var(--red);color:#fff}
+.sb-pill.a{background:var(--amber);color:#fff}
+.sb-pill.g{background:rgba(46,107,61,.35);color:#86efac}
+.sb-pill.n{background:rgba(255,255,255,.08);color:#a8a29e}
+
+.sb-foot{
+  padding:14px 20px;border-top:1px solid rgba(255,255,255,.06);
+  font-size:10.5px;color:#57534e;line-height:1.7;
+}
+.sb-foot b{color:#a8a29e;font-weight:500}
+
+/* ═══════ MAIN ═══════ */
+.main{margin-left:var(--sb);flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* ═══════ TOPBAR ═══════ */
+.tb{
+  height:var(--tb);background:var(--surface);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 28px;gap:20px;position:sticky;top:0;z-index:50;
+  backdrop-filter:saturate(180%) blur(12px);
+  -webkit-backdrop-filter:saturate(180%) blur(12px);
+  background:rgba(255,255,255,.92);
+}
+.tb-crumb{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--ink-4);
+  font-weight:500;letter-spacing:.3px;text-transform:uppercase;font-family:var(--mono)}
+.tb-crumb span:last-child{color:var(--ink-2)}
+.tb-title{
+  font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.4px;color:var(--ink);
+  font-style:italic;
+}
+.tb-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:9.5px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;
+  padding:3px 8px;border-radius:99px;font-family:var(--mono);
+}
+.tb-tag.live{background:var(--red-bg);color:var(--red)}
+.tb-tag.live::before{
+  content:"";width:5px;height:5px;border-radius:50%;background:var(--red-2);
+  animation:pulse 1.4s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.85)}}
+.tb-spacer{flex:1}
+.tb-meta{display:flex;align-items:center;gap:18px}
+.tb-meta-item{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--mono);
+  font-variant-numeric:tabular-nums}
+.tb-meta-l{font-size:9px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-4)}
+.tb-meta-v{font-size:12px;color:var(--ink-2);font-weight:500;margin-top:1px}
+
+/* ═══════ CONTENT ═══════ */
+.content{padding:24px 28px 60px;max-width:1680px;margin:0 auto;width:100%}
+
+/* ═══════ EXECUTIVE HERO ═══════ */
+.hero{
+  background:linear-gradient(135deg,#FFFFFF 0%,#FBFAF6 100%);
+  border:1px solid var(--line);border-radius:var(--r-2);
+  padding:24px 28px;margin-bottom:18px;
+  display:grid;grid-template-columns:1fr auto;gap:24px;
+  position:relative;overflow:hidden;
+  box-shadow:var(--sh-1);
+}
+.hero::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--brand) 0%,var(--gold) 50%,var(--red) 100%);
+}
+.hero-l{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.hero-eyebrow{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:2.4px;
+  text-transform:uppercase;color:var(--gold)}
+.hero-title{font-family:var(--display);font-weight:500;font-size:30px;letter-spacing:-.6px;
+  color:var(--ink);line-height:1.1}
+.hero-title em{font-style:italic;color:var(--brand);font-weight:600}
+.hero-sub{font-size:13px;color:var(--ink-3);margin-top:5px;max-width:560px;line-height:1.55}
+.hero-r{display:flex;align-items:center;gap:14px;padding-left:24px;border-left:1px solid var(--line)}
+.hero-stat{text-align:right}
+.hero-stat-l{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--ink-4);margin-bottom:3px}
+.hero-stat-v{font-family:var(--display);font-weight:500;font-size:28px;letter-spacing:-.8px;
+  color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+.hero-stat-d{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink-3);margin-top:3px}
+.hero-stat-d.up{color:var(--green)}
+.hero-stat-d.dn{color:var(--red)}
+
+/* ═══════ KPI ROW ═══════ */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);
+  padding:18px 20px;position:relative;transition:all .2s ease;
+  box-shadow:var(--sh-1);overflow:hidden;
+}
+.kpi::before{
+  content:"";position:absolute;top:0;left:0;width:3px;height:100%;background:var(--ink-5);
+  transition:width .2s ease;
+}
+.kpi{cursor:pointer;user-select:none}
+.kpi:hover{transform:translateY(-1px);box-shadow:var(--sh-2);border-color:var(--line-2)}
+.kpi:hover::before{width:5px}
+.kpi:active{transform:translateY(0px)}
+.kpi-arrow{
+  position:absolute;top:14px;right:14px;width:18px;height:18px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:transparent;color:var(--ink-4);
+  font-size:11px;opacity:0;transform:translate(-2px,2px);
+  transition:all .18s ease;pointer-events:none}
+.kpi:hover .kpi-arrow{opacity:1;transform:translate(0,0);color:var(--ink-2)}
+.kpi.r:hover .kpi-arrow{color:var(--red)}
+.kpi.a:hover .kpi-arrow{color:var(--amber)}
+.kpi.g:hover .kpi-arrow{color:var(--green)}
+.kpi.b:hover .kpi-arrow{color:var(--brand)}
+.kpi-hint{
+  position:absolute;bottom:-1px;left:50%;transform:translateX(-50%) translateY(100%);
+  background:var(--ink);color:#fff;font-size:10px;font-weight:500;
+  padding:3px 8px;border-radius:0 0 4px 4px;letter-spacing:.3px;text-transform:uppercase;
+  opacity:0;transition:opacity .15s ease;pointer-events:none;white-space:nowrap;z-index:5}
+.kpi:hover .kpi-hint{opacity:1}
+.kpi.r::before{background:var(--red-2)}
+.kpi.a::before{background:var(--amber-2)}
+.kpi.g::before{background:var(--green-2)}
+.kpi.b::before{background:var(--brand-2)}
+.kpi-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.kpi-l{font-size:10.5px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--ink-4);font-family:var(--mono)}
+.kpi-icon{
+  width:28px;height:28px;border-radius:var(--r);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  background:var(--paper-2);color:var(--ink-3);
+}
+.kpi.r .kpi-icon{background:var(--red-bg);color:var(--red)}
+.kpi.a .kpi-icon{background:var(--amber-bg);color:var(--amber)}
+.kpi.g .kpi-icon{background:var(--green-bg);color:var(--green)}
+.kpi.b .kpi-icon{background:var(--brand-bg);color:var(--brand)}
+.kpi-v{font-family:var(--display);font-weight:500;font-size:30px;letter-spacing:-.8px;color:var(--ink);
+  font-variant-numeric:tabular-nums;line-height:1.05}
+.kpi.r .kpi-v{color:var(--red)}
+.kpi.a .kpi-v{color:var(--amber)}
+.kpi.g .kpi-v{color:var(--green)}
+.kpi.b .kpi-v{color:var(--brand)}
+.kpi-bot{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px;gap:10px}
+.kpi-note{font-size:11px;color:var(--ink-4);line-height:1.4}
+.kpi-spark{flex-shrink:0}
+.kpi-pct{font-family:var(--mono);font-size:11px;font-weight:600;
+  font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.kpi-pct.up{color:var(--green)}
+.kpi-pct.dn{color:var(--red)}
+
+/* ═══════ ALERT BANNER ═══════ */
+.alert-bar{
+  background:linear-gradient(90deg,var(--red-bg) 0%,#FFF8F6 50%,var(--surface) 100%);
+  border:1px solid var(--red-bd);border-left:3px solid var(--red);
+  border-radius:var(--r-2);padding:13px 18px;margin-bottom:16px;
+  display:flex;align-items:center;gap:14px;
+}
+.alert-icon{
+  width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:16px;animation:pulse-soft 2s ease-in-out infinite;
+}
+@keyframes pulse-soft{0%,100%{box-shadow:0 0 0 0 rgba(181,51,41,.4)}50%{box-shadow:0 0 0 6px rgba(181,51,41,0)}}
+.alert-msg{flex:1}
+.alert-title{font-weight:600;font-size:13.5px;color:var(--ink);margin-bottom:1px}
+.alert-sub{font-size:11.5px;color:var(--ink-3)}
+.alert-cta{
+  background:var(--ink);color:#fff;border:none;padding:8px 16px;border-radius:var(--r);
+  font-weight:600;font-size:12px;cursor:pointer;transition:all .15s;letter-spacing:.2px;
+  font-family:var(--ui);
+}
+.alert-cta:hover{background:var(--ink-2);transform:translateY(-1px);box-shadow:var(--sh-2)}
+
+/* ═══════ SECTION ═══════ */
+.sec{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  margin:26px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);
+}
+.sec-l{display:flex;flex-direction:column;gap:2px}
+.sec-eyebrow{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:2px;
+  text-transform:uppercase;color:var(--ink-4)}
+.sec-title{
+  font-family:var(--display);font-weight:500;font-size:20px;letter-spacing:-.4px;color:var(--ink);
+  font-style:italic;display:flex;align-items:center;gap:8px;
+}
+.sec-title-num{font-family:var(--mono);font-style:normal;font-size:11px;font-weight:600;
+  color:var(--gold);background:#fbf3e0;padding:2px 6px;border-radius:var(--r);letter-spacing:.5px}
+.sec-r{display:flex;gap:8px;align-items:center}
+
+/* ═══════ BUTTONS ═══════ */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 12px;
+  background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);
+  font-size:12.5px;font-weight:500;color:var(--ink-2);cursor:pointer;
+  transition:all .15s ease;letter-spacing:.1px;
+}
+.btn:hover{background:var(--paper-2);border-color:var(--ink-5);transform:translateY(-1px)}
+.btn svg{width:13px;height:13px}
+.btn.solid{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.solid:hover{background:var(--ink-2);box-shadow:var(--sh-2)}
+.btn.success{background:var(--green-2);color:#fff;border-color:var(--green)}
+.btn.success:hover{background:var(--green);box-shadow:var(--sh-2)}
+.btn.danger{background:var(--red-2);color:#fff;border-color:var(--red)}
+.btn.danger:hover{background:var(--red);box-shadow:var(--sh-2)}
+.btn.brand{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.brand:hover{background:var(--brand-2);box-shadow:var(--sh-2)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ═══════ FILTER BAR ═══════ */
+.fbar{
+  display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);
+  padding:10px 14px;box-shadow:var(--sh-1);
+}
+.search{
+  display:flex;align-items:center;gap:7px;background:var(--paper-2);
+  border:1px solid var(--line);border-radius:var(--r);padding:7px 12px;flex:1;min-width:240px;max-width:380px;
+  transition:all .15s;
+}
+.search:focus-within{background:#fff;border-color:var(--ink-5);box-shadow:0 0 0 3px rgba(15,14,12,.05)}
+.search input{flex:1;border:none;outline:none;background:transparent;font-size:12.5px}
+.search input::placeholder{color:var(--ink-4)}
+.fgroup{display:flex;gap:2px;background:var(--paper-2);padding:2px;border-radius:var(--r)}
+.ftab{
+  padding:6px 12px;border-radius:3px;cursor:pointer;font-size:11.5px;font-weight:500;
+  color:var(--ink-3);background:transparent;border:none;transition:all .15s;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.ftab:hover{color:var(--ink)}
+.ftab.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1);font-weight:600}
+.ftab.on.r{color:var(--red)}
+.ftab.on.a{color:var(--amber)}
+.ftab.on.g{color:var(--green)}
+.ftab .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.fmeta{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink-4);
+  font-variant-numeric:tabular-nums}
+
+/* ═══════ TABLE ═══════ */
+.tbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);
+  overflow:hidden;box-shadow:var(--sh-1)}
+.tscroll{overflow-x:auto;max-height:calc(100vh - 460px);overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead{position:sticky;top:0;z-index:5;background:var(--paper-2);
+  box-shadow:0 1px 0 var(--line)}
+th{
+  padding:10px 12px;text-align:left;font-size:10px;font-weight:600;letter-spacing:1.3px;
+  text-transform:uppercase;color:var(--ink-3);font-family:var(--mono);
+  border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none;
+  transition:background .12s;
+}
+th:hover{background:#EFEDE5;color:var(--ink)}
+th.r{text-align:right}
+th.c{text-align:center}
+th.sa{color:var(--ink);background:#EFEDE5}
+th.sa::after{content:" ▾";font-size:9px;color:var(--gold)}
+tbody tr{border-bottom:1px solid var(--line);transition:background .1s;position:relative}
+tbody tr:hover{background:#FBFAF4}
+tbody tr.grp-row{background:linear-gradient(90deg,var(--paper-2) 0%,var(--surface) 100%);
+  border-bottom:1px solid var(--line-2)}
+tbody tr.grp-row td{
+  padding:8px 12px;font-family:var(--mono);font-size:9.5px;font-weight:700;
+  letter-spacing:1.8px;text-transform:uppercase;color:var(--gold);
+}
+tbody tr.grp-row td .grp-stat{
+  margin-left:10px;color:var(--ink-4);font-weight:500;letter-spacing:.5px;text-transform:none;font-size:10px;
+}
+td{padding:11px 12px;vertical-align:middle}
+td.r{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+td.c{text-align:center}
+td.dim{color:var(--ink-4)}
+
+/* row state — left bar */
+tr.sl-r{box-shadow:inset 3px 0 0 var(--red)}
+tr.sl-r:hover{background:#FEF7F5}
+tr.sl-a{box-shadow:inset 3px 0 0 var(--amber)}
+tr.sl-a:hover{background:#FEFAEE}
+tr.sl-g{box-shadow:inset 3px 0 0 var(--green)}
+tr.sl-n{box-shadow:inset 3px 0 0 var(--ink-5)}
+
+.cma{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink);
+  letter-spacing:.2px}
+.cma-sub{font-size:9.5px;color:var(--ink-4);font-family:var(--mono);margin-top:1px;letter-spacing:.3px}
+.cname{font-weight:500;color:var(--ink);font-size:13px;letter-spacing:-.1px}
+.cgroup{font-size:11px;color:var(--ink-4);text-transform:uppercase;letter-spacing:.6px;font-weight:500}
+
+.num{font-family:var(--mono);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.num.lg{font-size:14.5px;font-weight:600}
+.num.pos{color:var(--green)}
+.num.neg{color:var(--red)}
+.num.dim{color:var(--ink-5)}
+.num.b{color:var(--ink);font-weight:600}
+
+/* progress bar */
+.prog{display:flex;align-items:center;gap:7px;min-width:90px}
+.prog-track{flex:1;height:5px;background:var(--paper-2);border-radius:99px;overflow:hidden;position:relative}
+.prog-track::after{content:"";position:absolute;top:0;left:66.6%;width:1px;height:100%;background:var(--ink-5);opacity:.4}
+.prog-fill{height:100%;border-radius:99px;transition:width .4s cubic-bezier(.4,0,.2,1)}
+.prog-fill.r{background:linear-gradient(90deg,#B53329,#DC4538)}
+.prog-fill.a{background:linear-gradient(90deg,#B8761B,#D89426)}
+.prog-fill.g{background:linear-gradient(90deg,#2E6B3D,#3D8650)}
+.prog-txt{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;width:38px;text-align:right;letter-spacing:-.2px}
+
+/* badge */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:2.5px 7px;
+  border-radius:99px;font-size:10.5px;font-weight:600;font-family:var(--ui);
+  letter-spacing:.1px;white-space:nowrap;border:1px solid transparent;
+}
+.badge.r{background:var(--red-bg);color:var(--red);border-color:var(--red-bd)}
+.badge.a{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-bd)}
+.badge.g{background:var(--green-bg);color:var(--green);border-color:var(--green-bd)}
+.badge.n{background:var(--paper-2);color:var(--ink-4);border-color:var(--line)}
+.badge.v{background:#F3E8FF;color:#6B21A8;border-color:#E9D5FF}
+.badge .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.sm{font-size:9.5px;padding:1.5px 6px}
+
+.suggest{font-size:10.5px;color:var(--ink-4);line-height:1.4;margin-top:2px}
+
+/* ═══════ NHẬP-XUẤT TAB ═══════ */
+.log-tabs{display:flex;gap:6px;margin-bottom:14px}
+.log-tab{
+  padding:9px 16px;border-radius:var(--r);background:var(--surface);
+  border:1px solid var(--line);font-size:12.5px;font-weight:500;color:var(--ink-3);
+  cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:7px;
+}
+.log-tab:hover{background:var(--paper-2)}
+.log-tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.log-tab .ct{
+  font-family:var(--mono);font-size:10px;font-weight:600;
+  background:rgba(0,0,0,.08);padding:1px 6px;border-radius:99px;
+}
+.log-tab.on .ct{background:rgba(255,255,255,.2)}
+
+.log-hd,.log-item{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.log-hd{
+  background:var(--paper-2);font-size:9.5px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--ink-3);font-family:var(--mono);
+  border-bottom:1px solid var(--line);
+}
+.log-item{border-bottom:1px solid var(--line);transition:background .1s}
+.log-item:hover{background:#FBFAF4}
+.ldot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ldot.nhap{background:var(--green-2);box-shadow:0 0 0 2px rgba(46,107,61,.15)}
+.ldot.xuat{background:var(--red-2);box-shadow:0 0 0 2px rgba(181,51,41,.15)}
+.ldate{font-family:var(--mono);font-size:11px;color:var(--ink-3);width:60px;font-weight:500}
+.lname{flex:1;font-size:13px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:8px}
+.lnhom{font-size:10px;color:var(--ink-4);text-transform:uppercase;letter-spacing:.4px}
+.lqty{font-family:var(--mono);font-size:13px;font-weight:600;width:120px;text-align:right;
+  font-variant-numeric:tabular-nums}
+.lqty.nhap{color:var(--green)}
+.lqty.xuat{color:var(--red)}
+.lmeta{font-size:11px;color:var(--ink-4);width:140px;font-family:var(--mono)}
+.ldel{
+  background:transparent;border:none;color:var(--ink-5);cursor:pointer;
+  width:24px;height:24px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+}
+.ldel:hover{background:var(--red-bg);color:var(--red)}
+.empty{padding:48px 24px;text-align:center;color:var(--ink-4);font-size:13px;font-style:italic;
+  font-family:var(--display)}
+
+/* ═══════ LỆNH NẤU CARDS ═══════ */
+.wf{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);
+  padding:18px 22px;margin-bottom:16px;display:flex;align-items:center;gap:14px;
+  box-shadow:var(--sh-1);
+}
+.wf-step{display:flex;align-items:center;gap:11px;flex:1}
+.wf-dot{
+  width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:600;border:2px solid;flex-shrink:0;transition:all .25s;
+}
+.wf-dot.done{background:var(--green-bg);color:var(--green);border-color:var(--green-2)}
+.wf-dot.active{background:var(--amber-bg);color:var(--amber);border-color:var(--amber-2);
+  animation:ring 1.8s ease-in-out infinite}
+@keyframes ring{0%,100%{box-shadow:0 0 0 0 rgba(184,118,27,.35)}50%{box-shadow:0 0 0 6px rgba(184,118,27,0)}}
+.wf-dot.wait{background:var(--paper-2);color:var(--ink-4);border-color:var(--line-2)}
+.wf-info{display:flex;flex-direction:column;gap:1px}
+.wf-role{font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--ink-4)}
+.wf-name{font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.wf-stat{font-size:10.5px;color:var(--ink-3);margin-top:1px}
+.wf-stat.done{color:var(--green);font-weight:500}
+.wf-stat.active{color:var(--amber);font-weight:500}
+.wf-sep{font-size:18px;color:var(--ink-5);margin:0 4px;flex-shrink:0;font-weight:300}
+.wf-sep.done{color:var(--green-2)}
+.wf-actions{display:flex;gap:8px;margin-left:auto}
+
+.lenh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.lenh-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);
+  padding:16px 18px;position:relative;transition:all .2s;overflow:hidden;
+  box-shadow:var(--sh-1);
+}
+.lenh-card::before{
+  content:"";position:absolute;top:0;left:0;width:3px;height:100%;
+}
+.lenh-card.p1::before{background:var(--red-2)}
+.lenh-card.p2::before{background:var(--amber-2)}
+.lenh-card:hover{transform:translateY(-2px);box-shadow:var(--sh-2);border-color:var(--line-2)}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.lc-rank{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:1.6px;
+  text-transform:uppercase;color:var(--ink-4)}
+.lc-name{font-size:15px;font-weight:600;color:var(--ink);margin-top:5px;letter-spacing:-.2px}
+.lc-nhom{font-size:10.5px;color:var(--ink-4);text-transform:uppercase;letter-spacing:.6px;
+  margin-top:2px;font-family:var(--mono)}
+.lc-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px -6px 8px;
+  padding:10px;background:var(--paper-2);border-radius:var(--r)}
+.lc-num-box{text-align:center;padding:0 6px}
+.lc-num-box+.lc-num-box{border-left:1px solid var(--line-2)}
+.lc-num-l{font-family:var(--mono);font-size:8.5px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--ink-4);margin-bottom:3px}
+.lc-num-v{font-family:var(--display);font-weight:500;font-size:18px;letter-spacing:-.4px;
+  font-variant-numeric:tabular-nums;line-height:1}
+.lc-num-v.r{color:var(--red)}
+.lc-num-v.g{color:var(--green)}
+.lc-num-v.b{color:var(--ink)}
+.lc-fifo{font-size:11.5px;color:var(--ink-3);line-height:1.5;padding-top:8px;
+  border-top:1px dashed var(--line);margin-top:6px}
+.lc-fifo b{color:var(--gold);font-weight:600;font-family:var(--mono);font-size:9.5px;
+  letter-spacing:1.4px;text-transform:uppercase;margin-right:5px}
+
+/* ═══════ MODAL ═══════ */
+.ov{
+  position:fixed;inset:0;background:rgba(15,14,12,.55);backdrop-filter:blur(4px);
+  display:none;align-items:center;justify-content:center;z-index:200;
+  padding:20px;animation:fadein .2s ease;
+}
+.ov.open{display:flex}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--surface);border-radius:var(--r-3);width:100%;max-width:520px;
+  box-shadow:var(--sh-3);animation:slideup .25s cubic-bezier(.16,1,.3,1);
+  overflow:hidden;border:1px solid var(--line);
+}
+@keyframes slideup{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:none}}
+.mh{padding:20px 24px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(180deg,#FFF,#FBFAF6)}
+.mt{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.3px;
+  color:var(--ink);font-style:italic;display:flex;align-items:center;gap:8px}
+.mx{
+  background:transparent;border:none;cursor:pointer;width:30px;height:30px;border-radius:var(--r);
+  display:flex;align-items:center;justify-content:center;color:var(--ink-4);
+  font-size:18px;transition:all .15s;
+}
+.mx:hover{background:var(--paper-2);color:var(--ink)}
+.mb{padding:18px 24px}
+.ttype-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.ttype{
+  padding:14px;text-align:center;border:2px solid var(--line);border-radius:var(--r-2);
+  cursor:pointer;font-weight:600;font-size:13px;color:var(--ink-3);transition:all .15s;
+  display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--surface);
+}
+.ttype-icon{font-size:18px}
+.ttype:hover{border-color:var(--ink-5)}
+.ttype.nhap{border-color:var(--green-2);background:var(--green-bg);color:var(--green)}
+.ttype.xuat{border-color:var(--red-2);background:var(--red-bg);color:var(--red)}
+.field{margin-bottom:13px}
+.field label{display:block;font-size:10px;font-weight:600;letter-spacing:1.4px;
+  text-transform:uppercase;color:var(--ink-3);margin-bottom:5px;font-family:var(--mono)}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--line-2);border-radius:var(--r);
+  font-size:13px;background:var(--surface);transition:all .15s;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--ink-2);box-shadow:0 0 0 3px rgba(15,14,12,.06);
+}
+.frow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:11px;margin-top:5px;font-family:var(--mono);font-weight:500}
+.hint.r{color:var(--red)}
+.hint.a{color:var(--amber)}
+.hint.g{color:var(--green)}
+.mf{padding:14px 24px;background:var(--paper-2);border-top:1px solid var(--line);
+  display:flex;justify-content:flex-end;gap:8px}
+
+/* ═══════ TOAST ═══════ */
+.toast{
+  position:fixed;bottom:28px;right:28px;background:var(--ink);color:#fff;
+  padding:12px 18px;border-radius:var(--r-2);font-size:13px;font-weight:500;
+  box-shadow:var(--sh-3);z-index:300;animation:tin .25s cubic-bezier(.16,1,.3,1);
+  border:1px solid rgba(255,255,255,.1);max-width:380px;
+}
+.toast.ok{background:linear-gradient(135deg,#1E7A53,#14543A)}
+.toast.err{background:linear-gradient(135deg,#DC4538,#B53329)}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* ═══════ MOBILE ═══════ */
+@media (max-width: 1100px){
+  :root{--sb:0;--tb:52px}
+  .sb{transform:translateX(-100%);transition:transform .3s}
+  .sb.open{transform:none;width:240px}
+  .main{margin-left:0}
+  .kpi-row{grid-template-columns:repeat(2,1fr)}
+  .hero{grid-template-columns:1fr}
+  .hero-r{padding-left:0;border-left:none;border-top:1px solid var(--line);padding-top:14px}
+  .content{padding:16px}
+  .lenh-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+<!-- ═══════ SIDEBAR ═══════ -->
+<aside class="sb">
+  <div class="sb-brand">
+    <div class="sb-mark">
+      <div class="sb-logo">L</div>
+      <div>
+        <div class="sb-name">LifesFood</div>
+        <div class="sb-sub">Control Tower</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-clock">
+    <div class="sb-time" id="sbTime">—:—:—</div>
+    <div class="sb-date" id="sbDate">—</div>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-grp">Tổng quan</div>
+    <div class="sb-link on" onclick="goTab('dash',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 018-8v8h8a8 8 0 11-16 0z"/><path d="M12 2.252A8.014 8.014 0 0117.748 8H12V2.252z"/></svg>
+      Dashboard
+    </div>
+    <div class="sb-link" onclick="goTab('tonkho',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5H3a1 1 0 01-1-1v-4zm6-4a1 1 0 011-1h2a1 1 0 011 1v9H8V7zm6-3a1 1 0 011-1h2a1 1 0 011 1v12h-4V4z"/></svg>
+      Tồn kho
+      <span class="sb-pill r" id="sbFire">0</span>
+    </div>
+
+    <div class="sb-grp">Vận hành</div>
+    <div class="sb-link" onclick="goTab('nhapxuat',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"/></svg>
+      Nhập / Xuất
+      <span class="sb-pill n" id="sbLog">0</span>
+    </div>
+    <div class="sb-link" onclick="goTab('lenhnau',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/></svg>
+      Lệnh sản xuất
+      <span class="sb-pill a" id="sbLenh">0</span>
+    </div>
+
+    <div class="sb-grp">Phân tích</div>
+    <div class="sb-link" onclick="goTab('phantich',this)">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path d="M2 10a8 8 0 1116 0 8 8 0 01-16 0zm7.5-4.5a.5.5 0 011 0v3.793l2.354 2.354a.5.5 0 01-.708.707l-2.5-2.5A.5.5 0 019.5 9.5v-4z"/></svg>
+      Theo nhóm SP
+    </div>
+    <div class="sb-grp">FIFO · Lô sản xuất</div>
+    <div class="sb-link" onclick="goTab('fifo',this)" id="sbFifoLink">
+      <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h4a1 1 0 110 2H4a1 1 0 01-1-1z"/></svg>
+      Lô sản xuất FIFO
+      <span class="sb-pill r" id="sbFifo">0</span>
+    </div>
+  </nav>
+
+  <div class="sb-foot">
+    <b id="sbCount">73 SP · 131 lô SX</b><br>
+    Nguồn: <b>datalistv1.xlsx</b><br>
+    Cập nhật: <b id="sbVer">30/04/2026</b>
+  </div>
+</aside>
+
+<!-- ═══════ MAIN ═══════ -->
+<div class="main">
+
+  <!-- TOPBAR -->
+  <div class="tb">
+    <div class="tb-crumb">
+      <span>LifesFood</span> <span style="color:var(--ink-5)">/</span>
+      <span id="tbCrumb">Dashboard điều hành</span>
+    </div>
+    <span class="tb-tag live">Live</span>
+    <div class="tb-spacer"></div>
+    <div class="tb-meta">
+      <div class="tb-meta-item">
+        <div class="tb-meta-l">Hôm nay</div>
+        <div class="tb-meta-v" id="tbDate">—</div>
+      </div>
+      <div class="tb-meta-item">
+        <div class="tb-meta-l">Phiên</div>
+        <div class="tb-meta-v" id="tbSession">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ═══════════════════════════════════════════════
+         TAB: DASHBOARD ĐIỀU HÀNH
+         ═══════════════════════════════════════════════ -->
+    <div id="tab-dash">
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-l">
+          <div class="hero-eyebrow">— Báo cáo điều hành · <span id="heroDate">—</span></div>
+          <h1 class="hero-title">Tồn kho <em>Bán thành phẩm</em></h1>
+          <p class="hero-sub">Tổng quan tình trạng kho BTP nhà máy LifesFood — cập nhật trực tiếp theo từng giao dịch nhập/xuất. Nguyên tắc kế toán: <em>Tồn cuối = Tồn đầu + Nhập − Xuất</em>.</p>
+        </div>
+        <div class="hero-r">
+          <div class="hero-stat">
+            <div class="hero-stat-l">Tổng tồn (đv)</div>
+            <div class="hero-stat-v" id="heroTotal">—</div>
+            <div class="hero-stat-d" id="heroTotalD">—</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-l">Coverage</div>
+            <div class="hero-stat-v" id="heroCov">—</div>
+            <div class="hero-stat-d" id="heroCovD">vs. min</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALERT BANNER (auto-hide khi không có cảnh báo) -->
+      <div class="alert-bar" id="alertBar" style="display:none">
+        <div class="alert-icon">!</div>
+        <div class="alert-msg">
+          <div class="alert-title" id="alertTitle">—</div>
+          <div class="alert-sub" id="alertSub">—</div>
+        </div>
+        <button class="alert-cta" onclick="goTab('lenhnau',document.querySelectorAll('.sb-link')[3])">Xem lệnh nấu →</button>
+      </div>
+
+      <!-- KPI ROW (5 metrics — chuẩn CFO, click để drill-down) -->
+      <div class="kpi-row">
+        <div class="kpi b" onclick="drillKpi('total')" title="Xem toàn bộ tồn kho">
+          <div class="kpi-arrow">↗</div>
+          <div class="kpi-top">
+            <div class="kpi-l">Tổng tồn kho</div>
+            <div class="kpi-icon">∑</div>
+          </div>
+          <div class="kpi-v" id="kTotal">—</div>
+          <div class="kpi-bot">
+            <div class="kpi-note">Tổng đơn vị dương <span id="kTotalSp"></span></div>
+            <svg class="kpi-spark" width="60" height="20" viewBox="0 0 60 20"><polyline id="sparkTotal" fill="none" stroke="var(--brand)" stroke-width="1.5" points=""/></svg>
+          </div>
+          <div class="kpi-hint">Xem toàn bộ tồn kho</div>
+        </div>
+        <div class="kpi r" onclick="drillKpi('fire')" title="Mở lệnh nấu — quyết định ngay">
+          <div class="kpi-arrow">↗</div>
+          <div class="kpi-top">
+            <div class="kpi-l">Cần nấu ngay</div>
+            <div class="kpi-icon">!</div>
+          </div>
+          <div class="kpi-v" id="kFire">—</div>
+          <div class="kpi-bot">
+            <div class="kpi-note">SP tồn &lt; min · <span id="kFireGap" class="num">—</span> còn thiếu</div>
+            <span class="kpi-pct dn" id="kFirePct">—</span>
+          </div>
+          <div class="kpi-hint">→ Mở lệnh nấu</div>
+        </div>
+        <div class="kpi a" onclick="drillKpi('warn')" title="Lọc danh sách cảnh báo">
+          <div class="kpi-arrow">↗</div>
+          <div class="kpi-top">
+            <div class="kpi-l">Cảnh báo</div>
+            <div class="kpi-icon">⚡</div>
+          </div>
+          <div class="kpi-v" id="kWarn">—</div>
+          <div class="kpi-bot">
+            <div class="kpi-note">SP tồn &lt; 150% min</div>
+            <span class="kpi-pct" id="kWarnPct">—</span>
+          </div>
+          <div class="kpi-hint">→ Lọc cảnh báo</div>
+        </div>
+        <div class="kpi g" onclick="drillKpi('ok')" title="Lọc SP đủ hàng">
+          <div class="kpi-arrow">↗</div>
+          <div class="kpi-top">
+            <div class="kpi-l">Đủ hàng</div>
+            <div class="kpi-icon">✓</div>
+          </div>
+          <div class="kpi-v" id="kOk">—</div>
+          <div class="kpi-bot">
+            <div class="kpi-note">SP trong ngưỡng an toàn</div>
+            <span class="kpi-pct up" id="kOkPct">—</span>
+          </div>
+          <div class="kpi-hint">→ Lọc đủ hàng</div>
+        </div>
+        <div class="kpi" onclick="drillKpi('empty')" title="Lọc SP hết hàng / tồn âm">
+          <div class="kpi-arrow">↗</div>
+          <div class="kpi-top">
+            <div class="kpi-l">Hết hàng</div>
+            <div class="kpi-icon">∅</div>
+          </div>
+          <div class="kpi-v" id="kEmpty">—</div>
+          <div class="kpi-bot">
+            <div class="kpi-note">SP tồn = 0 hoặc âm</div>
+            <span class="kpi-pct dn" id="kEmptyPct">—</span>
+          </div>
+          <div class="kpi-hint">→ Lọc hết hàng</div>
+        </div>
+      </div>
+
+
+      <!-- BY GROUP -->
+      <div class="sec">
+        <div class="sec-l">
+          <div class="sec-eyebrow">— 01</div>
+          <div class="sec-title">Tồn kho theo nhóm <span class="sec-title-num" id="grpCount">10 nhóm</span></div>
+        </div>
+        <div class="sec-r">
+          <button class="btn" onclick="goTab('phantich',document.querySelectorAll('.sb-link')[4])">Xem chi tiết →</button>
+        </div>
+      </div>
+      <div class="tbox">
+        <div class="tscroll" style="max-height:none">
+          <table>
+            <thead><tr>
+              <th style="width:36%">Nhóm</th>
+              <th class="r">SP</th>
+              <th class="r">Tồn hiện tại</th>
+              <th class="r">Min cộng dồn</th>
+              <th>Mức đáp ứng</th>
+              <th class="r">Cần nấu</th>
+              <th class="c">Tình trạng</th>
+            </tr></thead>
+            <tbody id="grpBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- TOP ALERTS (5 SP nguy hiểm nhất) -->
+      <div class="sec">
+        <div class="sec-l">
+          <div class="sec-eyebrow">— 02</div>
+          <div class="sec-title">Top 5 SP cần xử lý ngay <span class="sec-title-num">FIFO</span></div>
+        </div>
+        <div class="sec-r">
+          <button class="btn brand" onclick="goTab('lenhnau',document.querySelectorAll('.sb-link')[3])">
+            Lệnh sản xuất →
+          </button>
+        </div>
+      </div>
+      <div class="tbox">
+        <div class="tscroll" style="max-height:none">
+          <table>
+            <thead><tr>
+              <th style="width:48px">#</th>
+              <th>Sản phẩm</th>
+              <th>Nhóm</th>
+              <th class="r">Tồn</th>
+              <th class="r">Min</th>
+              <th class="r">Cần nấu</th>
+              <th>Mức đáp ứng</th>
+              <th class="c">Trạng thái</th>
+            </tr></thead>
+            <tbody id="topBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- FIFO QUICK PANEL -->
+      <div class="sec">
+        <div class="sec-l">
+          <div class="sec-eyebrow">— 03</div>
+          <div class="sec-title">Lô sản xuất cần xuất trước <span class="sec-title-num">FIFO — Oldest First</span></div>
+        </div>
+        <div class="sec-r">
+          <button class="btn brand" onclick="goTab('fifo',document.getElementById('sbFifoLink'))">Xem tất cả lô →</button>
+        </div>
+      </div>
+      <div class="tbox">
+        <div class="tscroll" style="max-height:260px">
+          <table>
+            <thead><tr>
+              <th>Sản phẩm</th>
+              <th>Nhóm</th>
+              <th class="c">Ngày SX cũ nhất</th>
+              <th class="r">SL lô</th>
+              <th class="c">Số ngày</th>
+              <th class="c">FIFO</th>
+            </tr></thead>
+            <tbody id="fifoQuickBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB: TỒN KHO
+         ═══════════════════════════════════════════════ -->
+    <div id="tab-tonkho" style="display:none">
+
+      <div class="sec" style="margin-top:0">
+        <div class="sec-l">
+          <div class="sec-eyebrow">— Danh sách tồn kho</div>
+          <div class="sec-title">Bảng kê tồn kho BTP <span class="sec-title-num" id="tonCount">73</span></div>
+        </div>
+        <div class="sec-r">
+          <button class="btn success" onclick="openForm('nhap')">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100 2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z"/></svg>
+            Nhập kho
+          </button>
+          <button class="btn danger" onclick="openForm('xuat')">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm-3.707-7.707l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 9.414V13a1 1 0 11-2 0V9.414L7.707 11.707a1 1 0 01-1.414-1.414z" transform="rotate(180 10 10)"/></svg>
+            Xuất kho
+          </button>
+          <button class="btn solid" onclick="exportBaoCao()">
+            <svg viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"/></svg>
+            Xuất Excel
+          </button>
+        </div>
+      </div>
+
+      <div class="fbar">
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" style="color:var(--ink-4);flex-shrink:0"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"/></svg>
+          <input type="text" placeholder="Tìm theo tên, mã SP, nhóm…" id="searchQ" oninput="renderTon()">
+        </div>
+        <div class="fgroup">
+          <button class="ftab on" onclick="sf('all',this)">Tất cả</button>
+          <button class="ftab" onclick="sf('fire',this)" data-c="r"><span class="dot"></span>Cần nấu</button>
+          <button class="ftab" onclick="sf('warn',this)" data-c="a"><span class="dot"></span>Cảnh báo</button>
+          <button class="ftab" onclick="sf('ok',this)" data-c="g"><span class="dot"></span>Đủ hàng</button>
+          <button class="ftab" onclick="sf('mt',this)">Hết hàng</button>
+        </div>
+        <span class="fmeta" id="rCount"></span>
+      </div>
+
+      <div class="tbox">
+        <div class="tscroll">
+          <table>
+            <thead><tr>
+              <th style="width:60px" onclick="sortCol('stt')">STT</th>
+              <th onclick="sortCol('ten')">Sản phẩm</th>
+              <th onclick="sortCol('nhom')">Nhóm</th>
+              <th class="r" onclick="sortCol('ton_dau')">Tồn đầu</th>
+              <th class="r" onclick="sortCol('nhap')">Nhập</th>
+              <th class="r" onclick="sortCol('xuat')">Xuất</th>
+              <th class="r sa" onclick="sortCol('ton')">Tồn cuối</th>
+              <th class="r" onclick="sortCol('min_kho')">Min</th>
+              <th>Mức đáp ứng</th>
+              <th class="c" onclick="sortCol('status')">Tình trạng</th>
+              <th>Đề xuất</th>
+            </tr></thead>
+            <tbody id="tBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB: NHẬP / XUẤT
+         ═══════════════════════════════════════════════ -->
+    <div id="tab-nhapxuat" style="display:none">
+
+      <div class="sec" style="margin-top:0">
+        <div class="sec-l">
+          <div class="sec-eyebrow">— Nhật ký giao dịch</div>
+          <div class="sec-title">Nhập / Xuất hằng ngày</div>
+        </div>
+        <div class="sec-r">
+          <button class="btn success" onclick="openForm('nhap')">+ Nhập kho</button>
+          <button class="btn danger" onclick="openForm('xuat')">− Xuất kho</button>
+          <button class="btn solid" onclick="exportLog()">Xuất Excel</button>
+        </div>
+      </div>
+
+      <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi g">
+          <div class="kpi-top"><div class="kpi-l">Tổng nhập (kỳ)</div><div class="kpi-icon">↑</div></div>
+          <div class="kpi-v" id="logSumNhap">—</div>
+          <div class="kpi-bot"><div class="kpi-note"><span id="logCntNhap">0</span> phiếu nhập</div></div>
+        </div>
+        <div class="kpi r">
+          <div class="kpi-top"><div class="kpi-l">Tổng xuất (kỳ)</div><div class="kpi-icon">↓</div></div>
+          <div class="kpi-v" id="logSumXuat">—</div>
+          <div class="kpi-bot"><div class="kpi-note"><span id="logCntXuat">0</span> phiếu xuất</div></div>
+        </div>
+        <div class="kpi b">
+          <div class="kpi-top"><div class="kpi-l">Net flow</div><div class="kpi-icon">⇄</div></div>
+          <div class="kpi-v" id="logNet">—</div>
+          <div class="kpi-bot"><div class="kpi-note">Nhập − Xuất</div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><div class="kpi-l">Hôm nay</div><div class="kpi-icon">●</div></div>
+          <div class="kpi-v" id="logToday">—</div>
+          <div class="kpi-bot"><div class="kpi-note">giao dịch trong ngày</div></div>
+        </div>
+      </div>
+
+      <div class="log-tabs">
+        <button class="log-tab on" onclick="lf('all',this)">Tất cả <span class="ct" id="lcAll">0</span></button>
+        <button class="log-tab" onclick="lf('nhap',this)">Nhập <span class="ct" id="lcN">0</span></button>
+        <button class="log-tab" onclick="lf('xuat',this)">Xuất <span class="ct" id="lcX">0</span></button>
+      </div>
+
+      <div class="tbox" id="logWrap"></div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB: LỆNH SẢN XUẤT
+         ═══════════════════════════════════════════════ -->
+    <div id="tab-lenhnau" style="display:none">
+
+      <!-- WORKFLOW -->
+      <div class="wf">
+        <div class="wf-step">
+          <div class="wf-dot done">✓</div>
+          <div class="wf-info">
+            <div class="wf-role">— Bước 1</div>
+            <div class="wf-name">Hệ thống đề xuất</div>
+            <div class="wf-stat done">✓ Tự động · FIFO</div>
+          </div>
+        </div>
+        <span class="wf-sep done">→</span>
+        <div class="wf-step">
+          <div class="wf-dot active" id="wfQlDot">2</div>
+          <div class="wf-info">
+            <div class="wf-role">— Bước 2</div>
+            <div class="wf-name">Quản lý SX kiểm tra</div>
+            <div class="wf-stat active" id="wfQlStat">⏳ Chờ xác nhận</div>
+          </div>
+        </div>
+        <span class="wf-sep" id="wfSep2">→</span>
+        <div class="wf-step">
+          <div class="wf-dot wait" id="wfGdDot">3</div>
+          <div class="wf-info">
+            <div class="wf-role">— Bước 3</div>
+            <div class="wf-name">Giám đốc duyệt</div>
+            <div class="wf-stat" id="wfGdStat">⏸ Chờ duyệt</div>
+          </div>
+        </div>
+        <div class="wf-actions">
+          <button class="btn success" id="btnQL" onclick="approveQL()">QL xác nhận</button>
+          <button class="btn brand" id="btnGD" onclick="approveGD()" disabled>GĐ duyệt</button>
+          <button class="btn solid" id="btnExport" onclick="exportLenh()">↓ Xuất lệnh</button>
+        </div>
+      </div>
+
+      <div class="sec" style="margin-top:0">
+        <div class="sec-l">
+          <div class="sec-eyebrow">— Top 15 khẩn cấp</div>
+          <div class="sec-title">Lệnh sản xuất nấu <span class="sec-title-num">FIFO</span></div>
+        </div>
+        <div class="sec-r">
+          <span class="fmeta" id="lenhMeta"></span>
+        </div>
+      </div>
+
+      <div class="lenh-grid" id="lenhGrid"></div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB: PHÂN TÍCH THEO NHÓM
+         ═══════════════════════════════════════════════ -->
+    <div id="tab-phantich" style="display:none">
+
+      <div class="sec" style="margin-top:0">
+        <div class="sec-l">
+          <div class="sec-eyebrow">— Phân tích chi tiết</div>
+          <div class="sec-title">Tồn kho phân theo nhóm sản phẩm</div>
+        </div>
+      </div>
+
+      <div id="grpDetail"></div>
+
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         TAB: LÔ SẢN XUẤT FIFO
+         ═══════════════════════════════════════════════ -->
+    <div id="tab-fifo" style="display:none">
+
+      <!-- SEARCH HEADER -->
+      <div style="background:linear-gradient(135deg,#0F0E0C 0%,#1C1A17 100%);padding:22px 26px 18px;border-radius:var(--r-2);margin-bottom:16px;position:relative;overflow:hidden;box-shadow:var(--sh-2)">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--brand-2) 70%,transparent)"></div>
+        <div style="font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px">FIFO · LÔ SẢN XUẤT · TÌM KIẾM TỨC THÌ — gõ bất kỳ, kết quả hiện ngay</div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+          <div style="flex:1;position:relative">
+            <svg style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.4);pointer-events:none" width="16" height="16" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"/></svg>
+            <input id="fifoQ" type="text" placeholder="Nhập tên SP, nhóm, ngày (vd: 29/04)… kết quả ngay lập tức" oninput="renderFIFO()" autocomplete="off" style="width:100%;padding:13px 14px 13px 46px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);color:#fff;font-size:14px;font-family:var(--mono);outline:none;transition:border-color .15s" onfocus="this.style.borderColor='rgba(168,137,50,.7)'" onblur="this.style.borderColor='rgba(255,255,255,.14)'">
+          </div>
+          <button onclick="fifoFilter('all')" id="ffAll" style="padding:9px 16px;border:1px solid rgba(168,137,50,.5);border-radius:var(--r);background:rgba(168,137,50,.15);color:var(--gold);font-size:11px;font-weight:700;cursor:pointer;font-family:var(--mono);letter-spacing:.5px">Tất cả</button>
+          <button onclick="fifoFilter('old')" id="ffOld" style="padding:9px 16px;border:1px solid rgba(220,69,56,.4);border-radius:var(--r);background:transparent;color:#f87171;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--mono)">⏰ &gt;60 ngày</button>
+          <button onclick="fifoFilter('recent')" id="ffRecent" style="padding:9px 16px;border:1px solid rgba(255,255,255,.1);border-radius:var(--r);background:transparent;color:rgba(255,255,255,.55);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--mono)">30 ngày</button>
+          <button onclick="fifoFilter('nodate')" id="ffNodate" style="padding:9px 16px;border:1px solid rgba(255,255,255,.1);border-radius:var(--r);background:transparent;color:rgba(255,255,255,.55);font-size:11px;font-weight:600;cursor:pointer;font-family:var(--mono)">Chưa có ngày</button>
+          <button onclick="exportFIFO()" style="padding:9px 16px;border:1px solid rgba(46,107,61,.5);border-radius:var(--r);background:rgba(46,107,61,.15);color:#86efac;font-size:11px;font-weight:600;cursor:pointer;font-family:var(--mono)">↓ Excel</button>
+        </div>
+        <div style="display:flex;gap:20px;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.4)">
+          <span id="fifoStatAll">— lô</span>
+          <span id="fifoStatOld" style="color:#f87171">— lô cũ &gt;60 ngày</span>
+          <span id="fifoStatNodate" style="color:rgba(255,255,255,.35)">— chưa có ngày</span>
+          <span id="fifoStatResult" style="margin-left:auto;color:var(--gold);font-weight:600">Đang tải…</span>
+        </div>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="kpi-row" style="grid-template-columns:repeat(5,1fr);margin-bottom:16px">
+        <div class="kpi r" style="cursor:pointer" onclick="fifoFilter('old')">
+          <div class="kpi-top"><div class="kpi-l">Lô cũ nhất</div><div class="kpi-icon">⏰</div></div>
+          <div class="kpi-v" id="fKpiOldDate" style="font-size:15px;line-height:1.3">—</div>
+          <div class="kpi-bot"><div class="kpi-note" id="fKpiOldSp" style="font-size:10px;line-height:1.3">—</div></div>
+        </div>
+        <div class="kpi a" style="cursor:pointer" onclick="fifoFilter('old')">
+          <div class="kpi-top"><div class="kpi-l">Lô &gt;60 ngày</div><div class="kpi-icon">!</div></div>
+          <div class="kpi-v" id="fKpi60">—</div>
+          <div class="kpi-bot"><div class="kpi-note">Ưu tiên xuất FIFO</div></div>
+        </div>
+        <div class="kpi g">
+          <div class="kpi-top"><div class="kpi-l">Lô có ngày SX</div><div class="kpi-icon">✓</div></div>
+          <div class="kpi-v" id="fKpiTotal">—</div>
+          <div class="kpi-bot"><div class="kpi-note" id="fKpiTotalSp">trong — SP</div></div>
+        </div>
+        <div class="kpi b" style="cursor:pointer" onclick="fifoFilter('nodate')">
+          <div class="kpi-top"><div class="kpi-l">Chưa có ngày</div><div class="kpi-icon">?</div></div>
+          <div class="kpi-v" id="fKpiNodate">—</div>
+          <div class="kpi-bot"><div class="kpi-note">Cần cập nhật</div></div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-top"><div class="kpi-l">Tổng lô SX</div><div class="kpi-icon">∑</div></div>
+          <div class="kpi-v" id="fKpiAllLo">—</div>
+          <div class="kpi-bot"><div class="kpi-note">131 lô · 73 SP</div></div>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="tbox" style="border-radius:var(--r-2);overflow:hidden">
+        <div id="fifoTableWrap" style="overflow-x:auto;max-height:600px;overflow-y:auto"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+</div>
+
+
+
+<!-- ═══════ MODAL ═══════ -->
+<div class="ov" id="ov" onclick="if(event.target===this)cm()">
+  <div class="modal">
+    <div class="mh">
+      <span class="mt" id="mTitle">Nhập kho</span>
+      <button class="mx" onclick="cm()">✕</button>
+    </div>
+    <div class="mb">
+      <div class="ttype-row">
+        <div class="ttype nhap" id="ttN" onclick="setT('nhap')">
+          <span class="ttype-icon">↓</span>
+          <span>Nhập kho</span>
+        </div>
+        <div class="ttype" id="ttX" onclick="setT('xuat')">
+          <span class="ttype-icon">↑</span>
+          <span>Xuất kho</span>
+        </div>
+      </div>
+      <div class="frow2">
+        <div class="field"><label>Ngày *</label><input type="date" id="fDate"></div>
+        <div class="field"><label>Số phiếu</label><input type="text" id="fPhieu" placeholder="Vd: PN-301"></div>
+      </div>
+      <div class="field">
+        <label>Sản phẩm *</label>
+        <select id="fProd" onchange="fillInfo()"><option value="">— Chọn —</option></select>
+      </div>
+      <div class="frow2">
+        <div class="field"><label>Mã / ĐVT</label><input type="text" id="fMaDvt" readonly style="background:var(--paper-2);color:var(--ink-3)"></div>
+        <div class="field"><label>Tồn hiện tại</label><input type="text" id="fCurTon" readonly style="background:var(--paper-2);color:var(--ink-3)"></div>
+      </div>
+      <div class="field">
+        <label>Số lượng *</label>
+        <input type="number" id="fQty" min="1" placeholder="0" oninput="calcHint()">
+        <div class="hint" id="fHint"></div>
+      </div>
+      <div class="frow2">
+        <div class="field"><label>Ngày sản xuất</label><input type="date" id="fNgaySX" title="Ngày sản xuất lô này (cho FIFO)"></div>
+        <div class="field"><label>Admin / Nhân viên</label><input type="text" id="fAdmin" placeholder="Họ tên người thực hiện"></div>
+      </div>
+      <div class="field"><label>Ghi chú</label><input type="text" id="fNote" placeholder="Ca 1, số lô, nhân viên thực hiện…"></div>
+    </div>
+    <div class="mf">
+      <button class="btn" onclick="cm()">Huỷ</button>
+      <button class="btn solid" id="saveBtn" onclick="save()">Lưu giao dịch</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   DỮ LIỆU GỐC — 73 SP TỪ datalist.xlsx
+   Mỗi SP có ton_dau (tồn đầu kỳ từ Excel)
+   Tồn cuối được tính: ton_dau + nhap - xuat (live)
+   ═══════════════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════════════════════════
+   DỮ LIỆU THẬT — 73 SP TỪ datalistv1.xlsx  (đọc 30/04/2026)
+   Nguồn: sheet từng SP + TỒN BTP + TỔNG HỢP
+   Tổng tồn kho: 573,867 | Tổng lô SX: 131
+   ═══════════════════════════════════════════════════════════════ */
+const BASE_RAW = [{"stt":1,"code":"","ten":"LON GIA CÔNG","nhom":"GIA CÔNG","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":2,"code":"GCBT004","ten":"ĐÔNG TRÙNG GC","nhom":"GIA CÔNG","dvt":"sản phẩm","ton_dau":11150,"min_kho":10000,"max_kho":30000,"lo_sx":[{"d":"19/03/2026","q":6000},{"d":"15/03/2026","q":2700},{"d":"19/03/2026","q":2450}]},{"stt":3,"code":"GCBT003","ten":"SÂM GC","nhom":"GIA CÔNG","dvt":"sản phẩm","ton_dau":15610,"min_kho":5000,"max_kho":31220,"lo_sx":[{"d":"17/03/2026","q":6690},{"d":"17/03/2027","q":5480},{"d":"17/03/2028","q":3440}]},{"stt":4,"code":"GCBT002","ten":"KHÔNG ĐƯỜNG GC","nhom":"GIA CÔNG","dvt":"sản phẩm","ton_dau":7585,"min_kho":5000,"max_kho":15170,"lo_sx":[{"d":"","q":2700},{"d":"27/01/2026","q":4885}]},{"stt":5,"code":"GCBT001","ten":"CÓ ĐƯỜNG GC","nhom":"GIA CÔNG","dvt":"sản phẩm","ton_dau":15997,"min_kho":10000,"max_kho":31994,"lo_sx":[{"d":"22/04/2026","q":5680},{"d":"22/04/2026","q":6830},{"d":"22/04/2026","q":3637}]},{"stt":6,"code":"YSBT196","ten":"SỮA GẠO LỨT ĐẬU ĐỎ","nhom":"SỮA HẠT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":7,"code":"YSBT198","ten":"SỮA ĐẬU NÀNH","nhom":"SỮA HẠT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":8,"code":"YSBT200","ten":"SỮA 9 HẠT","nhom":"SỮA HẠT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":9,"code":"","ten":"SỮA  BẮP","nhom":"SỮA HẠT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":10,"code":"","ten":"SỮA  GẠO LỨT","nhom":"SỮA HẠT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":11,"code":"","ten":"SỮA  GẠO  RANG","nhom":"SỮA HẠT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":12,"code":"YSBT030","ten":"YẾN LON BÍ ĐAO","nhom":"YẾN LON","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":13,"code":"YSBT031","ten":"YẾN LON ĂN KIÊNG","nhom":"YẾN LON","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":14,"code":"YSBT028","ten":"YẾN LON ĐÔNG TRÙNG","nhom":"YẾN LON","dvt":"sản phẩm","ton_dau":20660,"min_kho":0,"max_kho":41320,"lo_sx":[{"d":"05/04/2026","q":4480},{"d":"05/04/2026","q":4480},{"d":"24/03/2026","q":2320},{"d":"05/04/2026","q":5220},{"d":"05/04/2026","q":4160}]},{"stt":15,"code":"YSBT019","ten":"YẾN LON XANH","nhom":"YẾN LON","dvt":"sản phẩm","ton_dau":0,"min_kho":40000,"max_kho":120000,"lo_sx":[]},{"stt":16,"code":"YSBT018","ten":"YẾN LON ĐỎ","nhom":"YẾN LON","dvt":"sản phẩm","ton_dau":0,"min_kho":100000,"max_kho":300000,"lo_sx":[]},{"stt":17,"code":"","ten":"BEAUTY NEST NGŨ VỊ","nhom":"BEAUTY NEST 160ML","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":18,"code":"","ten":"BEAUTY NEST ĐÔNG TRÙNG ISOMALT","nhom":"BEAUTY NEST 160ML","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":19,"code":"","ten":"BEAUTY NEST ĐÔNG TRÙNG","nhom":"BEAUTY NEST 160ML","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":20,"code":"","ten":"BEAUTY NEST HẠT CHIA","nhom":"BEAUTY NEST 160ML","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":21,"code":"","ten":"BEAUTY NEST NGUYÊN BẢN","nhom":"BEAUTY NEST 160ML","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":22,"code":"YSBT011","ten":"51% ĐÔNG TRÙNG","nhom":"YẾN 51% 100ml","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":23,"code":"YSBT035","ten":"51% TAM VỊ","nhom":"YẾN 51% 100ml","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":24,"code":"YSBT036","ten":"51% CÓ ĐƯỜNG","nhom":"YẾN 51% 100ml","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":25,"code":"YSBT012","ten":"KIDGROWN 20% CAM","nhom":"KIDS GROWN","dvt":"sản phẩm","ton_dau":4050,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"15/02/2026","q":4050}]},{"stt":26,"code":"YSBT013","ten":"KIDGROWN 20% DÂU","nhom":"KIDS GROWN","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"27/04/2026","q":4028}]},{"stt":27,"code":"YSBT016","ten":"KIDGROWN 20%","nhom":"KIDS GROWN","dvt":"sản phẩm","ton_dau":14400,"min_kho":0,"max_kho":28800,"lo_sx":[{"d":"20/04/2026","q":4240},{"d":"20/04/2026","q":4960},{"d":"14/04/2026","q":5200}]},{"stt":28,"code":"YSBT014","ten":"KIDGROWN 15%","nhom":"KIDS GROWN","dvt":"sản phẩm","ton_dau":65310,"min_kho":0,"max_kho":130620,"lo_sx":[{"d":"21/04/2026","q":4160},{"d":"21/04/2026","q":2240},{"d":"21/04/2026","q":6080},{"d":"24/04/2026","q":5600},{"d":"21/04/2026","q":5760},{"d":"24/04/2026","q":5630},{"d":"24/04/2026","q":6080},{"d":"24/04/2026","q":6720},{"d":"27/04/2026","q":2960},{"d":"27/04/2027","q":7760},{"d":"28/04/2026","q":6400},{"d":"28/04/2026","q":6560},{"d":"28/04/2026","q":5440}]},{"stt":29,"code":"YSBT009","ten":"LINH CHI 20%","nhom":"YẾN 20%","dvt":"sản phẩm","ton_dau":3840,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"18/04/2026","q":3840}]},{"stt":30,"code":"","ten":"ĐÔNG TRÙNG 20%","nhom":"YẾN 20%","dvt":"sản phẩm","ton_dau":43330,"min_kho":0,"max_kho":86660,"lo_sx":[{"d":"24/04/2026","q":5920},{"d":"24/04/2026","q":6400},{"d":"23/04/2026","q":6210},{"d":"23/04/2026","q":6750},{"d":"24/04/2026","q":6230},{"d":"23/04/2026","q":6760},{"d":"23/04/2026","q":6160},{"d":"23/04/2026","q":6240},{"d":"24/04/2026","q":3100},{"d":"23/04/2026","q":6000},{"d":"23/04/2026","q":6400},{"d":"29/04/2026","q":3200},{"d":"29/04/2026","q":6080}]},{"stt":31,"code":"","ten":"TAM VỊ 20%","nhom":"YẾN 20%","dvt":"sản phẩm","ton_dau":3445,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"27/04/2026","q":5680},{"d":"27/04/2026","q":3445}]},{"stt":32,"code":"YSBT037","ten":"CANXI 20%","nhom":"YẾN 20%","dvt":"sản phẩm","ton_dau":102960,"min_kho":0,"max_kho":205920,"lo_sx":[{"d":"20/04/2026","q":6240},{"d":"20/04/2026","q":6240},{"d":"21/04/2026","q":5760},{"d":"21/04/2026","q":5920},{"d":"21/04/2026","q":3360},{"d":"20/04/2026","q":5760},{"d":"20/04/2026","q":4000},{"d":"21/04/2026","q":6880},{"d":"21/04/2026","q":6240},{"d":"20/04/2026","q":6080},{"d":"27/04/2026","q":7200},{"d":"27/04/2026","q":5440},{"d":"27/04/2026","q":1440},{"d":"27/04/2026","q":6080},{"d":"27/04/2026","q":4000},{"d":"28/04/2026","q":4640},{"d":"28/04/2026","q":6400},{"d":"28/04/2026","q":5920},{"d":"28/04/2026","q":6240},{"d":"28/04/2026","q":5200}]},{"stt":33,"code":"YSBT033","ten":"KHÔNG ĐƯỜNG 20%","nhom":"YẾN 20%","dvt":"sản phẩm","ton_dau":3340,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"03/11/2026","q":3340}]},{"stt":34,"code":"YSBT032","ten":"CÓ ĐƯỜNG 20%","nhom":"YẾN 20%","dvt":"sản phẩm","ton_dau":12240,"min_kho":0,"max_kho":24480,"lo_sx":[{"d":"25/04/2026","q":2560},{"d":"25/04/2027","q":6560},{"d":"02/10/2026","q":3120}]},{"stt":35,"code":"YSBT003","ten":"SEN 15%","nhom":"YẾN 15%","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":36,"code":"YSBT001","ten":"CÓ ĐƯỜNG 15%","nhom":"YẾN 15%","dvt":"sản phẩm","ton_dau":189480,"min_kho":0,"max_kho":378960,"lo_sx":[{"d":"23/04/2026","q":6100},{"d":"18/04/2026","q":2790},{"d":"20/04/2026","q":5920},{"d":"21/04/2026","q":4480},{"d":"21/04/2026","q":6560},{"d":"23/04/2026","q":5730},{"d":"23/04/2026","q":5540},{"d":"18/04/2026","q":6180},{"d":"18/04/2026","q":6240},{"d":"18/04/2026","q":6080},{"d":"20/04/2026","q":5680},{"d":"24/04/2026","q":5600},{"d":"20/04/2026","q":5960},{"d":"24/04/2026","q":3860},{"d":"20/04/2026","q":5760},{"d":"20/04/2026","q":4560},{"d":"21/04/2026","q":4560},{"d":"21/04/2026","q":5840},{"d":"21/04/2026","q":6080},{"d":"27/04/2026","q":6970},{"d":"27/04/2026","q":7480},{"d":"27/04/2026","q":6160},{"d":"27/04/2026","q":5980},{"d":"27/04/2026","q":6080},{"d":"27/04/2026","q":4320},{"d":"28/04/2026","q":6400},{"d":"28/04/2026","q":5690},{"d":"28/04/2026","q":6080},{"d":"28/04/2026","q":6560},{"d":"28/04/2026","q":5920},{"d":"28/04/2026","q":6410},{"d":"29/04/2026","q":6000},{"d":"29/04/2026","q":5920},{"d":"29/04/2026","q":6720},{"d":"29/04/2026","q":6400},{"d":"29/04/2026","q":2800}]},{"stt":37,"code":"YSBT002","ten":"KHÔNG ĐƯỜNG 15%","nhom":"YẾN 15%","dvt":"sản phẩm","ton_dau":18160,"min_kho":0,"max_kho":36320,"lo_sx":[{"d":"13/04/2026","q":5920},{"d":"25/04/2026","q":6560},{"d":"25/04/2026","q":5840},{"d":"25/04/2026","q":5760}]},{"stt":38,"code":"","ten":"NHA ĐAM 160ML","nhom":"BEAUTY NEST 160ML","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":39,"code":"YSBT004","ten":"SÂM CTY","nhom":"YẾN 20%","dvt":"sản phẩm","ton_dau":17920,"min_kho":0,"max_kho":35840,"lo_sx":[{"d":"18/04/2026","q":5760},{"d":"18/04/2026","q":6080},{"d":"18/04/2026","q":7190},{"d":"18/04/2026","q":6080}]},{"stt":40,"code":"CHBT065","ten":"CHÁO BÍ ĐỎ","nhom":"CHÁO","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":41,"code":"","ten":"CHÁO RAU CỦ","nhom":"CHÁO","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":42,"code":"CHBT067","ten":"CHÁO GÀ","nhom":"CHÁO","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":43,"code":"","ten":"CHÁO CÁ HỒI","nhom":"CHÁO","dvt":"sản phẩm","ton_dau":1520,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"29/04/2026","q":1520}]},{"stt":44,"code":"CHBT069","ten":"CHÁO HÀNH","nhom":"CHÁO","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":45,"code":"","ten":"CHÁO LƯƠN","nhom":"CHÁO","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":46,"code":"","ten":"CHÁO CÁ LÓC","nhom":"CHÁO","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":47,"code":"","ten":"CHÁO RAU CỦ GOLD","nhom":"CHÁO GOLD","dvt":"sản phẩm","ton_dau":2989,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"29/04/2026","q":1487},{"d":"29/04/2026","q":1502}]},{"stt":48,"code":"","ten":"CHÁO BÒ GOLD","nhom":"CHÁO GOLD","dvt":"sản phẩm","ton_dau":3000,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":3000}]},{"stt":49,"code":"","ten":"CHÁO CÁ HỒI GOLD","nhom":"CHÁO GOLD","dvt":"sản phẩm","ton_dau":3000,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":3000}]},{"stt":50,"code":"","ten":"CHÁO CÁ LÓC GOLD","nhom":"CHÁO GOLD","dvt":"sản phẩm","ton_dau":1000,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":1000}]},{"stt":51,"code":"","ten":"CHÁO LƯƠN GOLD","nhom":"CHÁO GOLD","dvt":"sản phẩm","ton_dau":1000,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":1000}]},{"stt":52,"code":"","ten":"CHÁO BÍ ĐỎ GOLD","nhom":"CHÁO GOLD","dvt":"sản phẩm","ton_dau":1500,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":1500}]},{"stt":53,"code":"","ten":"CHÁO GÀ GOLD","nhom":"CHÁO GOLD","dvt":"sản phẩm","ton_dau":1000,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":1000}]},{"stt":54,"code":"","ten":"SA TẾ CHAY","nhom":"XỐT","dvt":"sản phẩm","ton_dau":3300,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":3300}]},{"stt":55,"code":"","ten":"SA TẾ TÔM LỌ","nhom":"XỐT","dvt":"sản phẩm","ton_dau":3300,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":3300}]},{"stt":56,"code":"","ten":"SA TẾ TÔM HŨ","nhom":"XỐT","dvt":"sản phẩm","ton_dau":1459,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":1459}]},{"stt":57,"code":"","ten":"KHO THỊT","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":58,"code":"","ten":"KHO CÁ","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":59,"code":"","ten":"BBQ GÓI","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":60,"code":"","ten":"BBQ HŨ","nhom":"XỐT","dvt":"sản phẩm","ton_dau":1322,"min_kho":0,"max_kho":10000,"lo_sx":[{"d":"","q":1322}]},{"stt":61,"code":"","ten":"MẬT ONG","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":62,"code":"","ten":"NGŨ VỊ","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":63,"code":"","ten":"BÒ KHO","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":64,"code":"","ten":"BÚN BÒ HUẾ","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":65,"code":"","ten":"PHỞ BÒ","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":66,"code":"","ten":"GÀ CHIÊN NƯỚC MẮM","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":67,"code":"","ten":"KHO TÀU","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":68,"code":"","ten":"XÀO CHUA NGỌT","nhom":"XỐT","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":69,"code":"","ten":"LẨU THÁI","nhom":"LẨU","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":70,"code":"","ten":"LẨU HẢI SẢN","nhom":"LẨU","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":71,"code":"","ten":"LẨU CHUA CAY","nhom":"LẨU","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":72,"code":"","ten":"LẨU NẤM","nhom":"LẨU","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]},{"stt":73,"code":"","ten":"NẤU XỐT","nhom":"LẨU","dvt":"sản phẩm","ton_dau":0,"min_kho":0,"max_kho":10000,"lo_sx":[]}];
+const BASE = BASE_RAW.map((p,i) => ({...p, stt: i+1, nhap: 0, xuat: 0}));
+
+/* ═══════════════════════════════════════════════════════════════
+   STATE
+   ═══════════════════════════════════════════════════════════════ */
+let PRODS = BASE.map(p => ({...p}));
+let LOG = [];
+let lid = 1;
+let cType = 'nhap';
+let aFilter = 'all';
+let lFilter = 'all';
+let sk = 'ton';
+let sd = -1;
+let wfState = 0;
+
+/* ═══════════════════════════════════════════════════════════════
+   HELPERS — Logic Xuất-Nhập-Tồn chuẩn kế toán
+   Tồn cuối = Tồn đầu + Nhập - Xuất
+   ═══════════════════════════════════════════════════════════════ */
+const fn = n => (n === 0 || n === null || n === undefined) ? '0' : Math.round(n).toLocaleString('vi-VN');
+const fz = n => (n === 0 || !n) ? '—' : fn(Math.abs(n));
+const today = () => new Date().toISOString().slice(0,10);
+const tonCuoi = p => p.ton_dau + p.nhap - p.xuat;
+
+/* Trạng thái: dựa trên TỒN CUỐI */
+function getStatus(p){
+  const ton = tonCuoi(p);
+  if (ton < 0) return 'neg';
+  if (ton === 0 && p.min_kho === 0) return 'mt';
+  if (ton === 0 && p.min_kho > 0) return 'fire';
+  if (ton < p.min_kho) return 'fire';
+  if (p.min_kho > 0 && ton < p.min_kho * 1.5) return 'warn';
+  return 'ok';
+}
+
+/* Mức đáp ứng % */
+function pctMin(p){
+  const ton = tonCuoi(p);
+  return p.min_kho > 0 ? Math.round((ton / p.min_kho) * 100) : null;
+}
+
+/* FIFO score — ưu tiên: âm > trống có min > thiếu nhiều */
+function fifoScore(p){
+  const ton = tonCuoi(p);
+  const thieu = p.min_kho - ton;
+  let s = 0;
+  if (ton < 0) s = 10000000 + Math.abs(ton);
+  else if (ton === 0 && p.min_kho > 0) s = 5000000 + thieu;
+  else if (p.min_kho > 0 && ton < p.min_kho) s = 1000000 + thieu;
+  else if (p.min_kho > 0 && ton < p.min_kho * 1.5) s = thieu;
+  return s;
+}
+
+function getTop15(){
+  return PRODS
+    .map(p => ({...p, ton: tonCuoi(p), score: fifoScore(p)}))
+    .filter(p => p.score > 0)
+    .sort((a,b) => b.score - a.score)
+    .slice(0, 15)
+    .map(p => ({
+      ...p,
+      thieu: p.min_kho - p.ton,
+      canNau: Math.max(0, p.max_kho - p.ton),
+      pct: p.min_kho > 0 ? Math.round((p.ton / p.min_kho) * 100) : 0,
+    }));
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CLOCK
+   ═══════════════════════════════════════════════════════════════ */
+function tick(){
+  const n = new Date();
+  document.getElementById('sbTime').textContent = n.toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  document.getElementById('sbDate').textContent = n.toLocaleDateString('vi-VN', {weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'}).toUpperCase();
+  document.getElementById('tbDate').textContent = n.toLocaleDateString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric'});
+  const h = n.getHours();
+  const session = h < 7 ? 'Chưa mở ca' : h < 14 ? 'Ca sáng' : h < 22 ? 'Ca chiều' : 'Đã đóng ca';
+  document.getElementById('tbSession').textContent = session;
+  document.getElementById('heroDate').textContent = n.toLocaleDateString('vi-VN', {weekday:'long',day:'2-digit',month:'long',year:'numeric'}).toUpperCase();
+}
+setInterval(tick, 1000); tick();
+
+/* ═══════════════════════════════════════════════════════════════
+   TABS
+   ═══════════════════════════════════════════════════════════════ */
+const TT = {
+  dash: 'Dashboard điều hành',
+  tonkho: 'Tồn kho · Bảng kê chi tiết',
+  nhapxuat: 'Nhập / Xuất hằng ngày',
+  lenhnau: 'Lệnh sản xuất nấu · Top 15',
+  phantich: 'Phân tích theo nhóm SP',
+  ngaysx: 'Ngày sản xuất · Kiểm soát FIFO',
+};
+function goTab(t, el){
+  ['dash','tonkho','nhapxuat','lenhnau','phantich','fifo'].forEach(id => {
+    document.getElementById('tab-' + id).style.display = id === t ? 'block' : 'none';
+  });
+  document.querySelectorAll('.sb-link').forEach(a => a.classList.remove('on'));
+  if (el) el.classList.add('on');
+  document.getElementById('tbCrumb').textContent = TT[t];
+  if (t === 'dash') renderDash();
+  if (t === 'lenhnau') renderLenh();
+  if (t === 'phantich') renderPhantich();
+  if (t === 'fifo') { if(!FIFO_IDX.length) FIFO_IDX = buildFifoIndex(); updateFifoKpi(); renderFIFO(); }
+  if (t === 'nhapxuat') renderLog();
+  // Scroll lên đầu để CEO/CFO không phải kéo
+  const main = document.querySelector('.main');
+  if (main) main.scrollTo({top:0, behavior:'smooth'});
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DRILL-DOWN từ KPI tile (Dashboard) → Tab tương ứng + filter sẵn
+   Mục tiêu: 1 click ra quyết định
+   ═══════════════════════════════════════════════════════════════ */
+function drillKpi(kind){
+  const sbLinks = document.querySelectorAll('.sb-link');
+  // [0]=dash, [1]=tonkho, [2]=nhapxuat, [3]=lenhnau, [4]=phantich
+
+  if (kind === 'fire') {
+    // CẦN NẤU NGAY → mở thẳng tab Lệnh sản xuất (Top 15 FIFO + workflow approval)
+    // Đây là nơi thực sự để "ra quyết định nấu"
+    goTab('lenhnau', sbLinks[3]);
+    // Highlight banner cho CEO biết đang xem từ KPI nào
+    setTimeout(() => {
+      const grid = document.getElementById('lenhGrid');
+      if (grid) {
+        grid.style.transition = 'opacity .3s ease';
+        grid.style.opacity = '0.3';
+        setTimeout(() => grid.style.opacity = '1', 280);
+      }
+    }, 350);
+    toast('33 SP cần nấu — đã sắp xếp theo điểm ưu tiên FIFO', 'ok');
+    return;
+  }
+
+  // Các tile còn lại → drill xuống tab Tồn kho với filter tương ứng
+  goTab('tonkho', sbLinks[1]);
+
+  // Apply filter sau khi tab đã render
+  setTimeout(() => {
+    const filterMap = {
+      total: 'all',
+      warn:  'warn',
+      ok:    'ok',
+      empty: 'mt'  // bao gồm tồn = 0 và tồn âm (logic getStatus xử lý cả 2)
+    };
+    const f = filterMap[kind] || 'all';
+    // Tìm đúng button filter để click
+    const btns = document.querySelectorAll('#tab-tonkho .ftab');
+    btns.forEach(b => b.classList.remove('on','r','a','g'));
+    let target = null;
+    btns.forEach(b => {
+      const txt = b.textContent.trim();
+      if (f === 'all' && txt === 'Tất cả') target = b;
+      if (f === 'fire' && txt.includes('Cần nấu')) target = b;
+      if (f === 'warn' && txt.includes('Cảnh báo')) target = b;
+      if (f === 'ok' && txt.includes('Đủ hàng')) target = b;
+      if (f === 'mt' && txt === 'Hết hàng') target = b;
+    });
+    if (target) {
+      target.classList.add('on');
+      if (target.dataset.c) target.classList.add(target.dataset.c);
+      aFilter = f;
+      renderTon();
+    }
+    // Highlight pulse trên bảng
+    const tbox = document.querySelector('#tab-tonkho .tbox');
+    if (tbox) {
+      tbox.style.transition = 'box-shadow .4s ease';
+      tbox.style.boxShadow = '0 0 0 2px var(--brand-2), var(--sh-2)';
+      setTimeout(() => tbox.style.boxShadow = '', 800);
+    }
+  }, 50);
+
+  const labels = {
+    total: 'Toàn bộ 73 SP',
+    warn:  '10 SP cảnh báo (tồn < 150% min)',
+    ok:    '10 SP đủ hàng',
+    empty: '20 SP hết hàng / tồn âm'
+  };
+  toast('Đã lọc: ' + labels[kind], 'ok');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   DASHBOARD
+   ═══════════════════════════════════════════════════════════════ */
+function renderDash(){
+  // Aggregates
+  let total = 0, totalMin = 0;
+  let cFire = 0, cWarn = 0, cOk = 0, cMt = 0, cNeg = 0;
+  let gapTotal = 0;
+  PRODS.forEach(p => {
+    const ton = tonCuoi(p);
+    if (ton > 0) total += ton;
+    totalMin += p.min_kho;
+    const s = getStatus(p);
+    if (s === 'fire') { cFire++; if (p.min_kho > 0) gapTotal += Math.max(0, p.min_kho - ton); }
+    else if (s === 'warn') cWarn++;
+    else if (s === 'ok') cOk++;
+    else if (s === 'mt') cMt++;
+    else if (s === 'neg') cNeg++;
+  });
+  const cEmpty = cMt + cNeg;
+  const total_n = PRODS.length;
+  const cov = totalMin > 0 ? Math.round((total / totalMin) * 100) : 0;
+
+  // Hero
+  document.getElementById('heroTotal').textContent = total.toLocaleString('vi-VN');
+  document.getElementById('heroTotalD').textContent = `${total_n} SP · ${cFire} cần nấu`;
+  document.getElementById('heroTotalD').className = 'hero-stat-d ' + (cFire > 0 ? 'dn' : 'up');
+  document.getElementById('heroCov').textContent = cov + '%';
+  const covD = document.getElementById('heroCovD');
+  covD.textContent = cov >= 100 ? `${cov - 100}% trên min` : `thiếu ${100 - cov}%`;
+  covD.className = 'hero-stat-d ' + (cov >= 100 ? 'up' : 'dn');
+
+  // KPI
+  document.getElementById('kTotal').textContent = total.toLocaleString('vi-VN');
+  document.getElementById('kTotalSp').textContent = `· ${total_n} SP`;
+  document.getElementById('kFire').textContent = cFire;
+  document.getElementById('kFireGap').textContent = gapTotal > 0 ? gapTotal.toLocaleString('vi-VN') + ' đv' : '—';
+  document.getElementById('kFirePct').textContent = total_n ? '−' + Math.round(cFire/total_n*100) + '%' : '—';
+  document.getElementById('kWarn').textContent = cWarn;
+  document.getElementById('kWarnPct').textContent = total_n ? Math.round(cWarn/total_n*100) + '%' : '—';
+  document.getElementById('kOk').textContent = cOk;
+  document.getElementById('kOkPct').textContent = total_n ? '+' + Math.round(cOk/total_n*100) + '%' : '—';
+  document.getElementById('kEmpty').textContent = cEmpty;
+  document.getElementById('kEmptyPct').textContent = total_n ? '−' + Math.round(cEmpty/total_n*100) + '%' : '—';
+  document.getElementById('sbFire').textContent = cFire;
+
+  // Sparkline (mock — synthesized from real ratio)
+  const ratios = [0.85, 0.88, 0.92, 0.87, 0.94, 0.91, 0.96, 1.0];
+  const points = ratios.map((r, i) => `${i*8.5},${20 - r*15}`).join(' ');
+  document.getElementById('sparkTotal').setAttribute('points', points);
+
+  // Alert banner
+  const alertBar = document.getElementById('alertBar');
+  if (cFire >= 5 || cNeg > 0) {
+    alertBar.style.display = 'flex';
+    if (cNeg > 0) {
+      document.getElementById('alertTitle').textContent = `${cNeg} sản phẩm tồn ÂM — Cần kiểm tra ngay`;
+      document.getElementById('alertSub').textContent = `Có thể đã xuất vượt quá nhập. Xác minh trong tab Nhập/Xuất.`;
+    } else {
+      document.getElementById('alertTitle').textContent = `${cFire} sản phẩm dưới tồn min — Tổng thiếu ${gapTotal.toLocaleString('vi-VN')} đv`;
+      document.getElementById('alertSub').textContent = `Cần lệnh sản xuất ngay để duy trì coverage. Xem Top 15 khẩn cấp.`;
+    }
+  } else {
+    alertBar.style.display = 'none';
+  }
+
+  // Group breakdown
+  renderGrpTable();
+  renderTop5();
+  renderFifoQuick();
+}
+
+function renderGrpTable(){
+  const groups = {};
+  PRODS.forEach(p => {
+    const ton = tonCuoi(p);
+    if (!groups[p.nhom]) groups[p.nhom] = {ten:p.nhom, sp:0, ton:0, min:0, fire:0, warn:0, ok:0, mt:0, gap:0};
+    const g = groups[p.nhom];
+    g.sp++;
+    if (ton > 0) g.ton += ton;
+    g.min += p.min_kho;
+    const s = getStatus(p);
+    g[s === 'neg' ? 'mt' : s]++;
+    if (s === 'fire' && p.min_kho > 0) g.gap += Math.max(0, p.min_kho - ton);
+  });
+  const arr = Object.values(groups).sort((a,b) => b.gap - a.gap);
+  document.getElementById('grpCount').textContent = arr.length + ' nhóm';
+
+  const tbody = document.getElementById('grpBody');
+  tbody.innerHTML = '';
+  arr.forEach(g => {
+    const cov = g.min > 0 ? Math.round((g.ton / g.min) * 100) : null;
+    const bw = cov !== null ? Math.min(100, Math.round(cov / 2)) : 0;
+    const bc = cov === null ? 'g' : cov < 80 ? 'r' : cov < 150 ? 'a' : 'g';
+    const stat = g.fire > 0 ? `<span class="badge r sm">${g.fire} cần nấu</span>` :
+                 g.warn > 0 ? `<span class="badge a sm">${g.warn} cảnh báo</span>` :
+                 g.mt === g.sp ? `<span class="badge n sm">Hết hàng</span>` :
+                 `<span class="badge g sm">Đủ hàng</span>`;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="cname">${g.ten}</div><div class="cma-sub">${g.fire+g.warn} cần xử lý · ${g.ok} ổn</div></td>
+      <td class="r"><span class="num">${g.sp}</span></td>
+      <td class="r"><span class="num lg b">${fn(g.ton)}</span></td>
+      <td class="r"><span class="num dim">${fn(g.min)}</span></td>
+      <td><div class="prog"><div class="prog-track"><div class="prog-fill ${bc}" style="width:${bw}%"></div></div><span class="prog-txt">${cov !== null ? cov + '%' : '—'}</span></div></td>
+      <td class="r"><span class="num ${g.gap > 0 ? 'neg' : 'dim'}">${g.gap > 0 ? fn(g.gap) : '—'}</span></td>
+      <td class="c">${stat}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderTop5(){
+  const top = getTop15().slice(0, 5);
+  const tbody = document.getElementById('topBody');
+  tbody.innerHTML = '';
+  if (!top.length) {
+    tbody.innerHTML = '<tr><td colspan="8" class="empty">Tất cả sản phẩm đang trong ngưỡng an toàn ✓</td></tr>';
+    return;
+  }
+  top.forEach((p, i) => {
+    const cov = p.min_kho > 0 ? Math.round((p.ton / p.min_kho) * 100) : null;
+    const bw = cov !== null ? Math.min(100, Math.round(cov / 2)) : 0;
+    const bc = cov === null ? 'r' : cov < 80 ? 'r' : cov < 150 ? 'a' : 'g';
+    const tonClass = p.ton < 0 ? 'neg' : p.ton === 0 ? 'neg' : 'b';
+    const tr = document.createElement('tr');
+    tr.className = 'sl-r';
+    tr.innerHTML = `
+      <td><div style="width:28px;height:28px;border-radius:50%;background:${i<2?'var(--red)':'var(--amber)'};color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:var(--mono);font-size:11px">${i+1}</div></td>
+      <td><div class="cname">${p.ten}</div><div class="cma">${p.code || '—'} · ${p.dvt}</div></td>
+      <td><span class="cgroup">${p.nhom}</span></td>
+      <td class="r"><span class="num lg ${tonClass}">${p.ton}</span></td>
+      <td class="r"><span class="num dim">${fn(p.min_kho)}</span></td>
+      <td class="r"><span class="num pos">+${fn(p.canNau)}</span></td>
+      <td><div class="prog"><div class="prog-track"><div class="prog-fill ${bc}" style="width:${bw}%"></div></div><span class="prog-txt">${cov !== null ? cov + '%' : '—'}</span></div></td>
+      <td class="c"><span class="badge r sm">Khẩn</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TỒN KHO
+   ═══════════════════════════════════════════════════════════════ */
+function renderTon(){
+  const q = document.getElementById('searchQ').value.toLowerCase().trim();
+  let d = PRODS.map(p => ({...p, ton: tonCuoi(p), st: getStatus(p)}));
+
+  if (aFilter === 'fire') d = d.filter(p => p.st === 'fire' || p.st === 'neg');
+  else if (aFilter === 'warn') d = d.filter(p => p.st === 'warn');
+  else if (aFilter === 'ok') d = d.filter(p => p.st === 'ok');
+  else if (aFilter === 'mt') d = d.filter(p => p.st === 'mt' || p.st === 'neg');
+
+  if (q) d = d.filter(p =>
+    p.ten.toLowerCase().includes(q) ||
+    p.nhom.toLowerCase().includes(q) ||
+    (p.code && p.code.toLowerCase().includes(q)) ||
+    String(p.stt) === q
+  );
+
+  d.sort((a, b) => {
+    if (sk === 'ten' || sk === 'nhom') return a[sk].localeCompare(b[sk]) * sd;
+    if (sk === 'status') {
+      const o = {neg:0, fire:1, warn:2, mt:3, ok:4};
+      return ((o[a.st] ?? 5) - (o[b.st] ?? 5)) * sd;
+    }
+    if (sk === 'ton') return ((a.ton || 0) - (b.ton || 0)) * sd;
+    return ((a[sk] || 0) - (b[sk] || 0)) * sd;
+  });
+
+  document.getElementById('rCount').textContent = d.length + '/' + PRODS.length + ' SP';
+  document.getElementById('tonCount').textContent = d.length;
+
+  const BADGE = {
+    fire: '<span class="badge r"><span class="dot"></span>Cần nấu</span>',
+    warn: '<span class="badge a"><span class="dot"></span>Cảnh báo</span>',
+    ok:   '<span class="badge g"><span class="dot"></span>Đủ hàng</span>',
+    neg:  '<span class="badge r"><span class="dot"></span>Tồn âm</span>',
+    mt:   '<span class="badge n">Hết hàng</span>',
+  };
+
+  const tbody = document.getElementById('tBody');
+  tbody.innerHTML = '';
+  let lg = null;
+
+  d.forEach(p => {
+    if (aFilter === 'all' && !q && p.nhom !== lg) {
+      const grpItems = d.filter(x => x.nhom === p.nhom);
+      const grpTon = grpItems.reduce((s,x) => s + Math.max(0, x.ton), 0);
+      const grpFire = grpItems.filter(x => x.st === 'fire' || x.st === 'neg').length;
+      const g = document.createElement('tr');
+      g.className = 'grp-row';
+      g.innerHTML = `<td colspan="11">${p.nhom} <span class="grp-stat">${grpItems.length} SP · tồn ${fn(grpTon)} ${grpItems[0].dvt}${grpFire ? ' · '+grpFire+' cần nấu' : ''}</span></td>`;
+      tbody.appendChild(g);
+      lg = p.nhom;
+    }
+
+    const cov = pctMin(p);
+    const bw = cov !== null ? Math.min(100, Math.round(cov / 2)) : 0;
+    const bc = cov === null ? 'g' : cov < 80 ? 'r' : cov < 150 ? 'a' : 'g';
+    const sl = {fire:'sl-r', warn:'sl-a', ok:'sl-g', neg:'sl-r', mt:'sl-n'};
+    const tonCls = p.ton < 0 ? 'neg' : p.st === 'fire' ? 'neg' : p.st === 'mt' ? 'dim' : 'b';
+
+    let sug = '', sugd = '';
+    if (p.st === 'neg') { sug = 'r'; sugd = 'Xác minh giao dịch'; }
+    else if (p.st === 'fire' && p.ton > 0) { sug = 'r'; sugd = `Còn ${fn(p.ton)} / min ${fn(p.min_kho)}`; }
+    else if (p.st === 'fire') { sug = 'r'; sugd = p.min_kho ? `Min: ${fn(p.min_kho)}` : 'Chưa có hàng'; }
+    else if (p.st === 'warn') { sug = 'a'; sugd = cov + '% mức min'; }
+    else if (p.st === 'mt') { sug = 'n'; sugd = ''; }
+    else { sug = 'g'; sugd = ''; }
+
+    const sugLabel = p.st === 'fire' ? 'Nấu ngay' :
+                     p.st === 'warn' ? 'Lên kế hoạch' :
+                     p.st === 'neg' ? 'Xác minh' :
+                     p.st === 'mt' ? '—' : 'Ổn định';
+
+    const tr = document.createElement('tr');
+    tr.className = sl[p.st] || '';
+    tr.innerHTML = `
+      <td><div class="cma">${p.stt}</div><div class="cma-sub">${p.code || ''}</div></td>
+      <td><div class="cname">${p.ten}</div></td>
+      <td><span class="cgroup">${p.nhom}</span></td>
+      <td class="r"><span class="num dim">${fz(p.ton_dau)}</span></td>
+      <td class="r"><span class="num pos">${p.nhap ? '+'+fn(p.nhap) : '—'}</span></td>
+      <td class="r"><span class="num neg">${p.xuat ? '−'+fn(p.xuat) : '—'}</span></td>
+      <td class="r"><span class="num lg ${tonCls}">${p.ton === 0 ? '0' : p.ton < 0 ? p.ton.toLocaleString('vi-VN') : fn(p.ton)}</span></td>
+      <td class="r"><span class="num dim">${p.min_kho ? fn(p.min_kho) : '—'}</span></td>
+      <td><div class="prog"><div class="prog-track"><div class="prog-fill ${bc}" style="width:${bw}%"></div></div><span class="prog-txt">${cov !== null ? cov + '%' : '—'}</span></div></td>
+      <td class="c">${BADGE[p.st] || ''}</td>
+      <td>
+        <span class="badge ${sug} sm">${sugLabel}</span>
+        ${sugd ? `<div class="suggest">${sugd}</div>` : ''}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function sf(f, el){
+  aFilter = f;
+  document.querySelectorAll('.ftab').forEach(b => b.classList.remove('on','r','a','g'));
+  el.classList.add('on');
+  if (el.dataset.c) el.classList.add(el.dataset.c);
+  renderTon();
+}
+function sortCol(k){ sd = sk === k ? -sd : -1; sk = k; renderTon(); }
+
+/* ═══════════════════════════════════════════════════════════════
+   LỆNH NẤU
+   ═══════════════════════════════════════════════════════════════ */
+function renderLenh(){
+  const top15 = getTop15();
+  const grid = document.getElementById('lenhGrid');
+  grid.innerHTML = '';
+  document.getElementById('lenhMeta').textContent = `${top15.length} SP · sắp xếp theo điểm ưu tiên FIFO`;
+  document.getElementById('sbLenh').textContent = top15.length;
+
+  if (!top15.length) {
+    grid.innerHTML = '<div class="empty" style="grid-column:1/-1">Tất cả sản phẩm đang đủ hàng — không có lệnh nấu nào cần thiết.</div>';
+    return;
+  }
+
+  top15.forEach((p, i) => {
+    const isNeg = p.ton < 0;
+    const pClass = i < 4 ? 'p1' : 'p2';
+    const reason = isNeg
+      ? 'Tồn âm — đã xuất vượt nhập. Cần kiểm tra & nấu bù gấp.'
+      : p.ton === 0
+      ? 'Đã hết hàng — lô cũ xuất hết. Nấu lô mới ngay.'
+      : `Còn ${fn(p.ton)} ${p.dvt} (${p.pct}% min). Nấu lô tiếp theo.`;
+
+    const card = document.createElement('div');
+    card.className = `lenh-card ${pClass}`;
+    card.innerHTML = `
+      <div class="lc-top">
+        <div>
+          <div class="lc-rank">#${String(i+1).padStart(2,'0')} · ${p.code || 'STT '+p.stt}</div>
+          <div class="lc-name">${p.ten}</div>
+          <div class="lc-nhom">${p.nhom} · ${p.dvt}</div>
+        </div>
+        <span class="badge ${i<4?'r':'a'} sm">${i<4?'KHẨN':'SỚM'}</span>
+      </div>
+      <div class="lc-nums">
+        <div class="lc-num-box">
+          <div class="lc-num-l">Tồn hiện</div>
+          <div class="lc-num-v ${p.ton<=0?'r':'b'}">${p.ton<=0?p.ton:fn(p.ton)}</div>
+        </div>
+        <div class="lc-num-box">
+          <div class="lc-num-l">Còn thiếu</div>
+          <div class="lc-num-v r">${fn(Math.abs(p.thieu))}</div>
+        </div>
+        <div class="lc-num-box">
+          <div class="lc-num-l">Cần nấu</div>
+          <div class="lc-num-v g">${fn(p.canNau)}</div>
+        </div>
+      </div>
+      <div class="lc-fifo"><b>FIFO</b>${reason}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   APPROVAL WORKFLOW
+   ═══════════════════════════════════════════════════════════════ */
+function approveQL(){
+  if (wfState >= 1) return;
+  wfState = 1;
+  const dot = document.getElementById('wfQlDot');
+  dot.className = 'wf-dot done'; dot.textContent = '✓';
+  document.getElementById('wfQlStat').textContent = '✓ Đã xác nhận';
+  document.getElementById('wfQlStat').className = 'wf-stat done';
+  document.getElementById('wfSep2').className = 'wf-sep done';
+  const dot2 = document.getElementById('wfGdDot');
+  dot2.className = 'wf-dot active';
+  document.getElementById('wfGdStat').textContent = '⏳ Đang xem xét';
+  document.getElementById('wfGdStat').className = 'wf-stat active';
+  document.getElementById('btnQL').disabled = true;
+  document.getElementById('btnGD').disabled = false;
+  toast('✓ Quản lý SX đã xác nhận — Chờ Giám đốc duyệt', 'ok');
+}
+function approveGD(){
+  if (wfState >= 2) return;
+  wfState = 2;
+  const dot = document.getElementById('wfGdDot');
+  dot.className = 'wf-dot done'; dot.textContent = '✓';
+  document.getElementById('wfGdStat').textContent = '✓ Đã duyệt — Hiệu lực';
+  document.getElementById('wfGdStat').className = 'wf-stat done';
+  document.getElementById('btnGD').disabled = true;
+  toast('✓ Giám đốc đã duyệt! Lệnh có hiệu lực — Sẵn sàng xuất.', 'ok');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FORM NHẬP / XUẤT
+   ═══════════════════════════════════════════════════════════════ */
+function openForm(type){
+  cType = type;
+  setT(type);
+  document.getElementById('fDate').value = today();
+  ['fPhieu','fNote'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fProd').value = '';
+  ['fMaDvt','fCurTon'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('fQty').value = '';
+  document.getElementById('fHint').textContent = '';
+  document.getElementById('ov').classList.add('open');
+  setTimeout(() => document.getElementById('fProd').focus(), 100);
+}
+function cm(){ document.getElementById('ov').classList.remove('open'); }
+function setT(t){
+  cType = t;
+  document.getElementById('ttN').className = 'ttype' + (t === 'nhap' ? ' nhap' : '');
+  document.getElementById('ttX').className = 'ttype' + (t === 'xuat' ? ' xuat' : '');
+  document.getElementById('mTitle').textContent = t === 'nhap' ? '↓ Nhập kho' : '↑ Xuất kho';
+  document.getElementById('saveBtn').textContent = t === 'nhap' ? 'Lưu phiếu nhập' : 'Lưu phiếu xuất';
+  document.getElementById('saveBtn').className = t === 'nhap' ? 'btn success' : 'btn danger';
+  calcHint();
+}
+function fillInfo(){
+  const p = PRODS.find(x => String(x.stt) === document.getElementById('fProd').value);
+  if (!p) return;
+  document.getElementById('fMaDvt').value = `${p.code || 'STT '+p.stt} · ${p.dvt}`;
+  document.getElementById('fCurTon').value = `${fn(tonCuoi(p))} ${p.dvt}`;
+  calcHint();
+}
+function calcHint(){
+  const p = PRODS.find(x => String(x.stt) === document.getElementById('fProd').value);
+  const q = parseInt(document.getElementById('fQty').value) || 0;
+  const el = document.getElementById('fHint');
+  if (!p || !q) { el.textContent = ''; el.className = 'hint'; return; }
+  const cur = tonCuoi(p);
+  const after = cType === 'nhap' ? cur + q : cur - q;
+  const cls = after < 0 ? 'r' : after < (p.min_kho || 0) ? 'a' : 'g';
+  const arrow = cType === 'nhap' ? '↑' : '↓';
+  el.textContent = `${arrow} Tồn sau: ${fn(after)} ${p.dvt}${after < (p.min_kho || 0) && p.min_kho > 0 ? ' (dưới min!)' : ''}`;
+  el.className = `hint ${cls}`;
+}
+function save(){
+  const sel = document.getElementById('fProd').value;
+  const q = parseInt(document.getElementById('fQty').value) || 0;
+  const ngay = document.getElementById('fDate').value;
+  if (!sel) return toast('⚠ Hãy chọn sản phẩm', 'err');
+  if (!q || q <= 0) return toast('⚠ Số lượng phải > 0', 'err');
+  if (!ngay) return toast('⚠ Hãy chọn ngày', 'err');
+  const p = PRODS.find(x => String(x.stt) === sel);
+  if (!p) return;
+  const cur = tonCuoi(p);
+  if (cType === 'xuat' && q > cur && !confirm(`⚠ Xuất ${fn(q)} vượt tồn hiện tại ${fn(cur)} ${p.dvt}.\n\nTồn cuối sẽ ÂM. Bạn có chắc?`)) return;
+  if (cType === 'nhap') p.nhap += q;
+  else p.xuat += q;
+  LOG.push({
+    id: lid++, type: cType, ngay, stt: p.stt, code: p.code, ten: p.ten,
+    nhom: p.nhom, dvt: p.dvt, qty: q,
+    phieu: document.getElementById('fPhieu').value.trim(),
+    note: document.getElementById('fNote').value.trim(),
+  });
+  cm();
+  renderTon(); renderDash(); renderLog(); renderLenh();
+  toast(`✓ ${cType === 'nhap' ? 'Đã nhập' : 'Đã xuất'} ${fn(q)} ${p.dvt} — ${p.ten}`, 'ok');
+}
+
+function buildDrop(){
+  const sel = document.getElementById('fProd');
+  let lg = '';
+  PRODS.forEach(p => {
+    if (p.nhom !== lg) {
+      const og = document.createElement('optgroup');
+      og.label = p.nhom;
+      sel.appendChild(og);
+      lg = p.nhom;
+    }
+    const o = document.createElement('option');
+    o.value = String(p.stt);
+    o.textContent = `[${p.stt}] ${p.ten} — ${fn(tonCuoi(p))} ${p.dvt}`;
+    sel.lastChild.appendChild(o);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   LOG
+   ═══════════════════════════════════════════════════════════════ */
+function lf(f, el){
+  lFilter = f;
+  document.querySelectorAll('.log-tab').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  renderLog();
+}
+
+function renderLog(){
+  const wrap = document.getElementById('logWrap');
+  const sumN = LOG.filter(x => x.type === 'nhap').reduce((s,x) => s + x.qty, 0);
+  const sumX = LOG.filter(x => x.type === 'xuat').reduce((s,x) => s + x.qty, 0);
+  const cN = LOG.filter(x => x.type === 'nhap').length;
+  const cX = LOG.filter(x => x.type === 'xuat').length;
+  const td = today();
+  const tdC = LOG.filter(x => x.ngay === td).length;
+
+  document.getElementById('logSumNhap').textContent = fn(sumN);
+  document.getElementById('logSumXuat').textContent = fn(sumX);
+  document.getElementById('logNet').textContent = (sumN - sumX >= 0 ? '+' : '') + (sumN - sumX).toLocaleString('vi-VN');
+  document.getElementById('logToday').textContent = tdC;
+  document.getElementById('logCntNhap').textContent = cN;
+  document.getElementById('logCntXuat').textContent = cX;
+  document.getElementById('lcAll').textContent = LOG.length;
+  document.getElementById('lcN').textContent = cN;
+  document.getElementById('lcX').textContent = cX;
+  document.getElementById('sbLog').textContent = LOG.length;
+
+  let logs = lFilter === 'all' ? LOG : LOG.filter(x => x.type === lFilter);
+  if (!logs.length) {
+    wrap.innerHTML = '<div class="empty">Chưa có giao dịch — Nhấn <b>+ Nhập kho</b> hoặc <b>− Xuất kho</b> để bắt đầu</div>';
+    return;
+  }
+  let html = `<div class="log-hd">
+    <div style="width:8px"></div>
+    <div style="width:60px">Ngày</div>
+    <div style="flex:1">Sản phẩm</div>
+    <div style="width:120px;text-align:right">Số lượng</div>
+    <div style="width:140px">Phiếu / Ghi chú</div>
+    <div style="width:24px"></div>
+  </div>`;
+  [...logs].reverse().forEach(x => {
+    const d = x.ngay.slice(8) + '/' + x.ngay.slice(5,7);
+    html += `<div class="log-item">
+      <div class="ldot ${x.type}"></div>
+      <div class="ldate">${d}</div>
+      <div class="lname">${x.ten} <span class="lnhom">${x.nhom}</span></div>
+      <div class="lqty ${x.type}">${x.type === 'nhap' ? '+' : '−'}${fn(x.qty)} ${x.dvt}</div>
+      <div class="lmeta">${x.phieu || ''}${x.phieu && x.note ? ' · ' : ''}${x.note || ''}</div>
+      <button class="ldel" onclick="delLog(${x.id})" title="Xoá">✕</button>
+    </div>`;
+  });
+  wrap.innerHTML = html;
+}
+
+function delLog(id){
+  const x = LOG.find(l => l.id === id);
+  if (!x) return;
+  if (!confirm(`Xoá phiếu ${x.type === 'nhap' ? 'nhập' : 'xuất'} ${fn(x.qty)} ${x.dvt} — ${x.ten}?\n\nGiao dịch này sẽ bị huỷ và tồn kho sẽ được điều chỉnh lại.`)) return;
+  const p = PRODS.find(p => p.stt === x.stt);
+  if (p) {
+    if (x.type === 'nhap') p.nhap -= x.qty;
+    else p.xuat -= x.qty;
+  }
+  LOG = LOG.filter(l => l.id !== id);
+  renderLog(); renderTon(); renderDash(); renderLenh();
+  toast('Đã xoá giao dịch — tồn kho đã được điều chỉnh', 'ok');
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PHÂN TÍCH THEO NHÓM
+   ═══════════════════════════════════════════════════════════════ */
+function renderPhantich(){
+  const groups = {};
+  PRODS.forEach(p => {
+    if (!groups[p.nhom]) groups[p.nhom] = [];
+    groups[p.nhom].push({...p, ton: tonCuoi(p), st: getStatus(p)});
+  });
+  const wrap = document.getElementById('grpDetail');
+  wrap.innerHTML = '';
+  const arr = Object.entries(groups).sort((a,b) => b[1].length - a[1].length);
+
+  arr.forEach(([name, items]) => {
+    const totalTon = items.reduce((s,p) => s + Math.max(0, p.ton), 0);
+    const totalMin = items.reduce((s,p) => s + p.min_kho, 0);
+    const fire = items.filter(p => p.st === 'fire' || p.st === 'neg').length;
+    const cov = totalMin > 0 ? Math.round((totalTon / totalMin) * 100) : null;
+    const bc = cov === null ? 'g' : cov < 80 ? 'r' : cov < 150 ? 'a' : 'g';
+
+    const sec = document.createElement('div');
+    sec.style.cssText = 'background:var(--surface);border:1px solid var(--line);border-radius:var(--r-2);margin-bottom:14px;overflow:hidden;box-shadow:var(--sh-1)';
+    sec.innerHTML = `
+      <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:var(--paper-2)">
+        <div>
+          <div style="font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold)">${items.length} SP</div>
+          <div style="font-family:var(--display);font-style:italic;font-weight:600;font-size:18px;color:var(--ink);margin-top:1px">${name}</div>
+        </div>
+        <div style="display:flex;gap:24px;align-items:center">
+          <div style="text-align:right">
+            <div style="font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--ink-4)">Tồn / Min</div>
+            <div style="font-family:var(--mono);font-size:15px;font-weight:600;color:var(--ink);margin-top:2px">${fn(totalTon)} <span style="color:var(--ink-4);font-weight:400">/ ${fn(totalMin)}</span></div>
+          </div>
+          <div style="width:120px"><div class="prog"><div class="prog-track"><div class="prog-fill ${bc}" style="width:${cov!==null?Math.min(100,cov/2):0}%"></div></div><span class="prog-txt">${cov!==null?cov+'%':'—'}</span></div></div>
+          ${fire ? `<span class="badge r sm">${fire} cần nấu</span>` : '<span class="badge g sm">Đủ</span>'}
+        </div>
+      </div>
+      <div style="padding:0 18px"></div>
+    `;
+    const tbox = document.createElement('div');
+    tbox.style.cssText = 'overflow-x:auto';
+    tbox.innerHTML = `<table style="width:100%;border-collapse:collapse">
+      <thead><tr style="background:transparent">
+        <th style="padding:10px 14px;text-align:left;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:1px solid var(--line)">Mã</th>
+        <th style="padding:10px 14px;text-align:left;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:1px solid var(--line)">Tên SP</th>
+        <th style="padding:10px 14px;text-align:right;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:1px solid var(--line)">Tồn</th>
+        <th style="padding:10px 14px;text-align:right;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:1px solid var(--line)">Min</th>
+        <th style="padding:10px 14px;text-align:left;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:1px solid var(--line)">% Đáp ứng</th>
+        <th style="padding:10px 14px;text-align:center;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:1px solid var(--line)">Trạng thái</th>
+      </tr></thead>
+      <tbody></tbody></table>`;
+    const tbody = tbox.querySelector('tbody');
+    items.sort((a,b) => fifoScore(b)-fifoScore(a)).forEach(p => {
+      const cov = pctMin(p);
+      const bw = cov !== null ? Math.min(100, Math.round(cov / 2)) : 0;
+      const bc = cov === null ? 'g' : cov < 80 ? 'r' : cov < 150 ? 'a' : 'g';
+      const BADGE = {fire:'<span class="badge r sm">Cần nấu</span>',warn:'<span class="badge a sm">Cảnh báo</span>',ok:'<span class="badge g sm">Đủ</span>',neg:'<span class="badge r sm">Âm</span>',mt:'<span class="badge n sm">—</span>'};
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--line)';
+      tr.innerHTML = `
+        <td style="padding:10px 14px"><span class="cma">${p.code || p.stt}</span></td>
+        <td style="padding:10px 14px"><div class="cname">${p.ten}</div></td>
+        <td style="padding:10px 14px;text-align:right"><span class="num lg ${p.ton<=0?'neg':'b'}">${p.ton===0?'0':p.ton<0?p.ton.toLocaleString('vi-VN'):fn(p.ton)}</span></td>
+        <td style="padding:10px 14px;text-align:right"><span class="num dim">${p.min_kho?fn(p.min_kho):'—'}</span></td>
+        <td style="padding:10px 14px"><div class="prog" style="max-width:140px"><div class="prog-track"><div class="prog-fill ${bc}" style="width:${bw}%"></div></div><span class="prog-txt">${cov!==null?cov+'%':'—'}</span></div></td>
+        <td style="padding:10px 14px;text-align:center">${BADGE[p.st]||''}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+    sec.appendChild(tbox);
+    wrap.appendChild(sec);
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   EXPORT EXCEL
+   ═══════════════════════════════════════════════════════════════ */
+function exportBaoCao(){
+  const wb = XLSX.utils.book_new();
+  const ds = new Date().toLocaleDateString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric'});
+
+  // Sheet TỒN KHO
+  const ws1 = XLSX.utils.aoa_to_sheet([
+    ['LIFESFOOD — BÁO CÁO TỒN KHO BÁN THÀNH PHẨM'],
+    [`Ngày: ${ds}   |   Tổng: ${PRODS.length} SP   |   Nguyên tắc: Tồn cuối = Tồn đầu + Nhập − Xuất`],
+    [],
+    ['STT','MÃ SP','TÊN BTP','NHÓM','ĐVT','TỒN ĐẦU','NHẬP','XUẤT','TỒN CUỐI','TỒN MIN','% MIN','TÌNH TRẠNG','LÔ SX (FIFO — Cũ → Mới)','NGÀY CŨ NHẤT'],
+    ...PRODS.map(p => {
+      const ton = tonCuoi(p);
+      const s = getStatus(p);
+      const cov = p.min_kho > 0 ? Math.round((ton/p.min_kho)*100) + '%' : '—';
+      const stat = s === 'fire' ? 'CẦN NẤU' : s === 'warn' ? 'CẢNH BÁO' : s === 'neg' ? 'TỒN ÂM' : s === 'ok' ? 'ĐỦ HÀNG' : 'HẾT HÀNG';
+      const loStr = (p.lo_sx||[]).map((l,i) => `Lô${i+1}: ${l.d||'?'} (${l.q.toLocaleString('vi-VN')} sp)`).join(' | ');
+      const oldest = (p.lo_sx||[]).filter(l=>l.d).sort((a,b)=>a.d.localeCompare(b.d))[0];
+      return [p.stt, p.code || '', p.ten, p.nhom, p.dvt, p.ton_dau, p.nhap, p.xuat, ton, p.min_kho, cov, stat, loStr||'—', oldest?oldest.d:'—'];
+    })
+  ]);
+  ws1['!cols'] = [{wch:5},{wch:10},{wch:36},{wch:18},{wch:6},{wch:11},{wch:11},{wch:11},{wch:12},{wch:11},{wch:8},{wch:13},{wch:60},{wch:14}];
+  ws1['!merges'] = [{s:{r:0,c:0},e:{r:0,c:13}},{s:{r:1,c:0},e:{r:1,c:13}}];
+  XLSX.utils.book_append_sheet(wb, ws1, 'TỒN KHO');
+
+  // Sheet XUẤT
+  const xr = LOG.filter(l => l.type === 'xuat').map(l => [
+    l.ngay.split('-').reverse().join('/'), l.stt, l.code || '', l.ten, l.nhom, l.dvt, l.qty, l.phieu || '', l.note || ''
+  ]);
+  const ws2 = XLSX.utils.aoa_to_sheet([
+    ['LIFESFOOD — CHI TIẾT XUẤT BTP'],
+    [`Ngày in báo cáo: ${ds}`],
+    [],
+    ['NGÀY','STT','MÃ SP','TÊN BTP','NHÓM','ĐVT','SỐ LƯỢNG','SỐ PHIẾU','GHI CHÚ'],
+    ...(xr.length ? xr : [['—','—','—','Chưa có giao dịch','','','','','']])
+  ]);
+  ws2['!cols'] = [{wch:11},{wch:5},{wch:10},{wch:36},{wch:18},{wch:6},{wch:14},{wch:12},{wch:24}];
+  ws2['!merges'] = [{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:1,c:0},e:{r:1,c:8}}];
+  XLSX.utils.book_append_sheet(wb, ws2, 'XUẤT BTP');
+
+  // Sheet NHẬP
+  const nr = LOG.filter(l => l.type === 'nhap').map(l => [
+    l.ngay.split('-').reverse().join('/'), l.stt, l.code || '', l.ten, l.nhom, l.dvt, l.qty, l.phieu || '', l.note || ''
+  ]);
+  const ws3 = XLSX.utils.aoa_to_sheet([
+    ['LIFESFOOD — CHI TIẾT NHẬP BTP'],
+    [`Ngày in báo cáo: ${ds}`],
+    [],
+    ['NGÀY','STT','MÃ SP','TÊN BTP','NHÓM','ĐVT','SỐ LƯỢNG','SỐ PHIẾU','GHI CHÚ'],
+    ...(nr.length ? nr : [['—','—','—','Chưa có giao dịch','','','','','']])
+  ]);
+  ws3['!cols'] = ws2['!cols'];
+  ws3['!merges'] = [{s:{r:0,c:0},e:{r:0,c:8}},{s:{r:1,c:0},e:{r:1,c:8}}];
+  XLSX.utils.book_append_sheet(wb, ws3, 'NHẬP BTP');
+
+  XLSX.writeFile(wb, `BaoCao_TonKho_BTP_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('✓ Đã xuất Báo cáo tồn kho', 'ok');
+}
+
+function exportLog(){ exportBaoCao(); }
+
+function exportLenh(){
+  const top15 = getTop15();
+  if (!top15.length) return toast('⚠ Không có SP nào cần nấu', 'err');
+
+  const wb = XLSX.utils.book_new();
+  const ds = new Date().toLocaleDateString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric'});
+  const ts = new Date().toLocaleTimeString('vi-VN', {hour:'2-digit',minute:'2-digit'});
+  const wfTxt = wfState === 2 ? 'ĐÃ DUYỆT — Giám đốc nhà máy' :
+                wfState === 1 ? 'Quản lý SX đã xác nhận — Chờ GĐ duyệt' :
+                'Admin đề xuất — Chờ duyệt';
+
+  const HDR = ['STT','MÃ SP','TÊN BÁN THÀNH PHẨM','NHÓM','ĐVT',
+               'TỒN HIỆN TẠI','TỒN MIN','CÒN THIẾU','CẦN NẤU (→ MAX)',
+               'NGÀY NẤU DỰ KIẾN','NHÂN VIÊN PHỤ TRÁCH','GHI CHÚ'];
+
+  const ROWS = top15.map((p, i) => [
+    i+1, p.code || ('STT '+p.stt), p.ten, p.nhom, p.dvt,
+    Math.max(0, p.ton), p.min_kho || 0,
+    Math.abs(p.thieu), p.canNau,
+    '', '',
+    p.ton < 0 ? 'TỒN ÂM — KHẨN CẤP' : p.ton === 0 ? 'HẾT HÀNG — KHẨN CẤP' : 'Dưới ngưỡng min'
+  ]);
+
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['LỆNH SẢN XUẤT NẤU'],
+    ['Nhà máy: LIFESFOOD'],
+    [`Ngày lập: ${ds}  ${ts}    |    Trạng thái: ${wfTxt}`],
+    [`Top ${top15.length} sản phẩm khẩn cấp nhất — Sắp xếp theo điểm ưu tiên FIFO`],
+    [],
+    HDR,
+    ...ROWS,
+    [],[],
+    ['KÝ TÊN XÁC NHẬN','','','','','','','','','','',''],
+    [],
+    ['Admin / Hệ thống','','','Quản lý SX kiểm tra','','','','Giám đốc nhà máy duyệt','','','',''],
+    [],
+    ['Ngày: ___/___/______','','','Ngày: ___/___/______','','','','Ngày: ___/___/______','','','',''],
+  ]);
+  ws['!cols'] = [{wch:4},{wch:10},{wch:36},{wch:18},{wch:6},
+                 {wch:13},{wch:11},{wch:12},{wch:16},
+                 {wch:18},{wch:20},{wch:22}];
+  ws['!merges'] = [
+    {s:{r:0,c:0},e:{r:0,c:11}},{s:{r:1,c:0},e:{r:1,c:11}},
+    {s:{r:2,c:0},e:{r:2,c:11}},{s:{r:3,c:0},e:{r:3,c:11}},
+  ];
+  ws['!pageSetup'] = {orientation:'landscape',fitToPage:true,fitToWidth:1};
+  XLSX.utils.book_append_sheet(wb, ws, 'LỆNH SX NẤU');
+  XLSX.writeFile(wb, `LenhSXNau_LifesFood_Top15_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast(`✓ Đã xuất Lệnh SX Nấu — Top ${top15.length} khẩn cấp`, 'ok');
+}
+
+
+function renderFifoQuick(){
+  if(!FIFO_IDX.length) FIFO_IDX = buildFifoIndex();
+  const tbody = document.getElementById('fifoQuickBody');
+  if(!tbody) return;
+  const withDate = FIFO_IDX.filter(l=>l.dt&&l.rank===1).sort((a,b)=>a.dt-b.dt).slice(0,8);
+  const nodate = FIFO_IDX.filter(l=>!l.dt&&l.rank===1).slice(0,3);
+  const show = [...withDate, ...nodate];
+  tbody.innerHTML = show.map(r=>{
+    const days = r.days;
+    const dc = days===null?'var(--ink-4)':days>60?'var(--red)':days>30?'var(--amber)':'var(--ink-2)';
+    const db = days!==null&&days>30?'font-weight:700':'';
+    const dayLbl = days===null?'<span class="badge n sm">—</span>':
+      days>60?`<span class="badge r sm">${days}d ⚠</span>`:
+      days>30?`<span class="badge a sm">${days}d</span>`:
+      `<span style="color:var(--green);font-family:var(--mono);font-size:11px">${days}d</span>`;
+    return `<tr class="sl-${days>60?'r':days>30?'a':'g'}">
+      <td><div class="cname">${r.ten}</div><div class="cma">${r.code||'—'}</div></td>
+      <td><span class="cgroup">${r.nhom}</span></td>
+      <td class="c"><span style="font-family:var(--mono);font-size:12px;color:${dc};${db}">${r.ngay||'—'}</span></td>
+      <td class="r"><span class="num">${r.sl.toLocaleString('vi-VN')}</span></td>
+      <td class="c">${dayLbl}</td>
+      <td class="c"><span class="badge r sm">Xuất trước</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" class="empty">Chưa có dữ liệu lô SX</td></tr>';
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════════════ */
+function toast(msg, type){
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 2800);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════════════ */
+
+
+/* ═══════════════════════════════════════════════════════════════
+   FIFO ENGINE — Lô sản xuất · Cũ xuất trước · Instant search
+   ═══════════════════════════════════════════════════════════════ */
+let fifoFlt = 'all';
+let FIFO_IDX = [];
+
+function parseD(s){
+  if(!s || s==='—') return null;
+  const p = s.split('/');
+  if(p.length!==3) return null;
+  const [d,m,y] = p;
+  const yr = y.length===2 ? '20'+y : y;
+  const dt = new Date(+yr, +m-1, +d);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function buildFifoIndex(){
+  const idx = [];
+  PRODS.forEach(p => {
+    const los = p.lo_sx||[];
+    // Sort lô theo ngày cũ nhất trước (FIFO)
+    const sorted = [...los].sort((a,b)=>{
+      const da=parseD(a.d), db=parseD(b.d);
+      if(!da&&!db) return 0; if(!da) return 1; if(!db) return -1;
+      return da-db;
+    });
+    sorted.forEach((lo,i) => {
+      const dt = parseD(lo.d);
+      const days = dt ? Math.floor((Date.now()-dt.getTime())/86400000) : null;
+      idx.push({
+        ten:p.ten, nhom:p.nhom, code:p.code||'', stt:p.stt,
+        ngay:lo.d||'', sl:lo.q, dt, days,
+        rank:i+1, total:sorted.length,
+        ton:p.ton_dau, min:p.min_kho,
+        search:(p.ten+' '+p.nhom+' '+(p.code||'')+' '+(lo.d||'')).toLowerCase()
+      });
+    });
+  });
+  return idx;
+}
+
+function fifoFilter(f){
+  fifoFlt = f;
+  const btns = {all:'ffAll',old:'ffOld',recent:'ffRecent',nodate:'ffNodate'};
+  Object.values(btns).forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.style.background = 'transparent';
+    el.style.borderColor = 'rgba(255,255,255,.1)';
+    el.style.color = 'rgba(255,255,255,.55)';
+  });
+  const active = document.getElementById(btns[f]);
+  if(active){
+    if(f==='all'){ active.style.background='rgba(168,137,50,.15)'; active.style.borderColor='rgba(168,137,50,.5)'; active.style.color='var(--gold)'; }
+    else if(f==='old'){ active.style.background='rgba(220,69,56,.2)'; active.style.borderColor='rgba(220,69,56,.5)'; active.style.color='#f87171'; }
+    else { active.style.background='rgba(255,255,255,.08)'; active.style.borderColor='rgba(255,255,255,.2)'; active.style.color='#fff'; }
+  }
+  renderFIFO();
+}
+
+function updateFifoKpi(){
+  if(!FIFO_IDX.length) FIFO_IDX = buildFifoIndex();
+  const withDate = FIFO_IDX.filter(l=>l.dt);
+  const nodate   = FIFO_IDX.filter(l=>!l.dt);
+  const old60    = withDate.filter(l=>l.days>60);
+  const sorted   = [...withDate].sort((a,b)=>a.dt-b.dt);
+  const oldest   = sorted[0];
+  const sp$ = id => { const e=document.getElementById(id); if(e) e.textContent=arguments[1]; };
+  sp$('fKpiOldDate', oldest?oldest.ngay:'—');
+  sp$('fKpiOldSp',   oldest?oldest.ten:'—');
+  sp$('fKpi60',      old60.length);
+  sp$('fKpiTotal',   withDate.length);
+  sp$('fKpiTotalSp', 'trong '+[...new Set(withDate.map(l=>l.ten))].length+' SP');
+  sp$('fKpiNodate',  nodate.length);
+  sp$('fKpiAllLo',   FIFO_IDX.length);
+  sp$('sbFifo',      old60.length);
+  sp$('fifoStatAll',    FIFO_IDX.length+' lô tổng');
+  sp$('fifoStatOld',    old60.length+' lô cũ >60 ngày');
+  sp$('fifoStatNodate', nodate.length+' chưa có ngày');
+}
+
+function renderFIFO(){
+  if(!FIFO_IDX.length) FIFO_IDX = buildFifoIndex();
+  const q = (document.getElementById('fifoQ')?.value||'').toLowerCase().trim();
+  let rows = [...FIFO_IDX];
+  if(q) rows = rows.filter(r => r.search.includes(q));
+  if(fifoFlt==='old')    rows = rows.filter(r=>r.days!==null && r.days>60);
+  else if(fifoFlt==='recent') rows = rows.filter(r=>r.days!==null && r.days<=30);
+  else if(fifoFlt==='nodate') rows = rows.filter(r=>!r.dt);
+
+  // FIFO sort: có ngày cũ nhất lên đầu, không ngày xuống cuối
+  rows.sort((a,b)=>{
+    if(!a.dt&&!b.dt) return 0;
+    if(!a.dt) return 1; if(!b.dt) return -1;
+    return a.dt-b.dt;
+  });
+
+  const stat = document.getElementById('fifoStatResult');
+  if(stat) stat.textContent = rows.length+' kết quả'+(q?' cho "'+q+'"':'');
+
+  const wrap = document.getElementById('fifoTableWrap');
+  if(!wrap) return;
+  if(!rows.length){
+    wrap.innerHTML = '<div style="padding:60px;text-align:center;color:var(--ink-4)"><div style="font-size:32px;margin-bottom:12px">🔍</div><div style="font-family:var(--mono);font-size:12px;letter-spacing:1px">Không tìm thấy lô nào</div></div>';
+    return;
+  }
+
+  const th = s => `<th style="padding:10px 14px;text-align:${s||'left'};font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:2px solid var(--line);background:var(--paper-2);white-space:nowrap;position:sticky;top:0;z-index:2">`;
+
+  const thead = `<thead><tr>
+    ${th()}#</th>
+    ${th()}Sản phẩm</th>
+    ${th()}Nhóm</th>
+    ${th('center')}Ngày sản xuất</th>
+    ${th('right')}Số lượng</th>
+    ${th('center')}Số ngày tồn</th>
+    ${th('center')}Tồn kho SP</th>
+    ${th('center')}FIFO</th>
+  </tr></thead>`;
+
+  let prevTen = null;
+  const tbody = rows.map((r,i) => {
+    const isNew = r.ten !== prevTen;
+    prevTen = r.ten;
+    const days = r.days;
+    const urgent = days!==null && days>60;
+    const warn   = days!==null && days>30 && days<=60;
+    const rowBg  = urgent ? 'rgba(181,51,41,.05)' : warn ? 'rgba(184,118,27,.03)' : i%2===0 ? 'transparent' : 'rgba(0,0,0,.013)';
+    const topB   = isNew && i>0 ? 'border-top:2px solid var(--line-2)' : '';
+
+    const dateColor = days===null ? 'var(--ink-5)' : urgent ? 'var(--red)' : warn ? 'var(--amber)' : 'var(--ink-2)';
+    const dateFw    = (urgent||warn) ? 'font-weight:700' : '';
+    const dayBadge  = days===null
+      ? '<span style="color:var(--ink-5);font-family:var(--mono);font-size:11px">—</span>'
+      : urgent
+        ? `<span style="background:var(--red-bg);color:var(--red);padding:2px 9px;border-radius:99px;font-size:10px;font-weight:700;font-family:var(--mono)">${days}d ⚠</span>`
+        : warn
+          ? `<span style="background:var(--amber-bg);color:var(--amber);padding:2px 9px;border-radius:99px;font-size:10px;font-weight:600;font-family:var(--mono)">${days}d</span>`
+          : `<span style="color:var(--green);font-family:var(--mono);font-size:11px">${days}d</span>`;
+
+    const fifoBadge = r.rank===1
+      ? '<span style="background:var(--red);color:#fff;padding:2px 9px;border-radius:99px;font-size:9.5px;font-weight:700;letter-spacing:.8px;font-family:var(--mono)">XUẤT TRƯỚC</span>'
+      : r.rank===2
+        ? `<span style="background:var(--amber-bg);color:var(--amber);padding:2px 8px;border-radius:99px;font-size:9.5px;font-weight:600;font-family:var(--mono)">Lô 2/${r.total}</span>`
+        : `<span style="color:var(--ink-5);font-size:10px;font-family:var(--mono)">Lô ${r.rank}/${r.total}</span>`;
+
+    const spName = isNew
+      ? `<div style="font-weight:600;font-size:13px;color:var(--ink)">${r.ten}</div>${r.code?`<div style="font-size:10px;color:var(--ink-5);font-family:var(--mono);margin-top:1px">${r.code}</div>`:''}`
+      : `<div style="font-size:11px;color:var(--ink-4);padding-left:12px;border-left:2px solid var(--line)">↳</div>`;
+
+    return `<tr style="border-bottom:1px solid var(--line);background:${rowBg};${topB}">
+      <td style="padding:9px 14px;font-family:var(--mono);font-size:10px;color:var(--ink-5)">${i+1}</td>
+      <td style="padding:9px 16px;min-width:180px">${spName}</td>
+      <td style="padding:9px 14px"><span style="font-size:10px;color:var(--ink-4);text-transform:uppercase;letter-spacing:.4px;font-family:var(--mono)">${r.nhom}</span></td>
+      <td style="padding:9px 14px;text-align:center"><span style="font-family:var(--mono);font-size:13px;color:${dateColor};${dateFw}">${r.ngay||'<span style="color:var(--ink-5)">—</span>'}</span></td>
+      <td style="padding:9px 14px;text-align:right"><span style="font-family:var(--mono);font-weight:700;font-size:13px">${r.sl.toLocaleString('vi-VN')}</span></td>
+      <td style="padding:9px 14px;text-align:center">${dayBadge}</td>
+      <td style="padding:9px 14px;text-align:center"><span style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">${r.ton.toLocaleString('vi-VN')}</span></td>
+      <td style="padding:9px 14px;text-align:center">${fifoBadge}</td>
+    </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `<table style="width:100%;border-collapse:collapse">${thead}<tbody>${tbody}</tbody></table>`;
+}
+
+function exportFIFO(){
+  if(!FIFO_IDX.length) FIFO_IDX = buildFifoIndex();
+  const ds = new Date().toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const rows = [...FIFO_IDX].sort((a,b)=>{
+    if(!a.dt&&!b.dt)return 0; if(!a.dt)return 1; if(!b.dt)return -1; return a.dt-b.dt;
+  });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['LIFESFOOD — DANH SÁCH LÔ SẢN XUẤT THEO FIFO (Cũ xuất trước)'],
+    [`Ngày xuất: ${ds}  |  Tổng: ${rows.length} lô / ${PRODS.length} SP`],
+    [],
+    ['#','MÃ SP','TÊN BTP','NHÓM','NGÀY SẢN XUẤT','SỐ LƯỢNG LÔ','SỐ NGÀY TỒN','LÔ THỨ','TỔNG LÔ/SP','TỒN KHO SP','TỒN MIN','ƯU TIÊN FIFO'],
+    ...rows.map((r,i)=>[i+1,r.code,r.ten,r.nhom,r.ngay||'—',r.sl,r.days!==null?r.days:'—',r.rank,r.total,r.ton,r.min,r.rank===1?'XUẤT TRƯỚC':'Lô '+r.rank])
+  ]);
+  ws['!cols']=[{wch:4},{wch:10},{wch:36},{wch:18},{wch:15},{wch:13},{wch:12},{wch:9},{wch:10},{wch:12},{wch:10},{wch:14}];
+  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:11}},{s:{r:1,c:0},e:{r:1,c:11}}];
+  XLSX.utils.book_append_sheet(wb,ws,'FIFO Lô SX');
+  XLSX.writeFile(wb,`FIFO_LoSX_LifesFood_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('✓ Đã xuất danh sách lô SX FIFO','ok');
+}
+
+function updateNgayKpi(){ updateFifoKpi(); }
+function renderNgaySX(){ renderFIFO(); }
+function exportNgaySX(){ exportFIFO(); }
+
+/* ═══════════════════════════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════════════════════════ */
+function toast(msg, type){
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; }, 2800);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════════
+   TAB: NGÀY SẢN XUẤT / FIFO
+   ═══════════════════════════════════════════════════════════════ */
+let ngayView = 'lo'; // 'lo' = theo lô, 'sp' = theo sản phẩm
+let nFilter = 'all';
+
+function toggleNgayView(){
+  ngayView = ngayView === 'lo' ? 'sp' : 'lo';
+  document.getElementById('ngayViewBtn').textContent = ngayView === 'lo' ? '📋 Xem theo sản phẩm' : '📑 Xem theo lô';
+  renderNgaySX();
+}
+
+function nf(f, el){
+  nFilter = f;
+  document.querySelectorAll('#tab-ngaysx .ftab').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  renderNgaySX();
+}
+
+function parseVNDate(d){
+  if (!d) return null;
+  const parts = d.split('/');
+  if (parts.length === 3) {
+    const [dd,mm,yyyy] = parts;
+    return new Date(parseInt(yyyy), parseInt(mm)-1, parseInt(dd));
+  }
+  return null;
+}
+
+function daysSince(d){
+  const dt = parseVNDate(d);
+  if (!dt) return null;
+  return Math.floor((new Date() - dt) / 86400000);
+}
+
+function updateNgayKpi(){
+  const allLo = [];
+  PRODS.forEach(p => {
+    if (p.lo_sx) p.lo_sx.forEach(lo => allLo.push({...lo, ten: p.ten, nhom: p.nhom}));
+  });
+  const withDate = allLo.filter(l => l.d && parseVNDate(l.d));
+  const noDate = allLo.filter(l => !l.d || !parseVNDate(l.d));
+  const old60 = withDate.filter(l => daysSince(l.d) > 60);
+
+  let oldest = null, oldestSp = '—';
+  withDate.forEach(l => {
+    const dt = parseVNDate(l.d);
+    if (!oldest || dt < parseVNDate(oldest.d)) { oldest = l; oldestSp = l.ten; }
+  });
+
+  document.getElementById('nKpiOldest').textContent = oldest ? oldest.d : '—';
+  document.getElementById('nKpiOldestSp').textContent = oldestSp;
+  document.getElementById('nKpi60').textContent = old60.length;
+  document.getElementById('nKpiTotal').textContent = withDate.length;
+  document.getElementById('nKpiSp').textContent = [...new Set(withDate.map(l=>l.ten))].length + ' SP';
+  document.getElementById('nKpiNoDate').textContent = noDate.length;
+}
+
+function renderNgaySX(){
+  const q = (document.getElementById('ngaySearch')?.value || '').toLowerCase().trim();
+  const now = new Date();
+
+  // Build flat list of all batches
+  let rows = [];
+  PRODS.forEach(p => {
+    if (!p.lo_sx || !p.lo_sx.length) return;
+    p.lo_sx.forEach((lo, idx) => {
+      const days = daysSince(lo.d);
+      rows.push({
+        ten: p.ten, nhom: p.nhom, code: p.code, stt: p.stt,
+        ngay: lo.d, sl: lo.q, days, loIdx: idx+1, totalLo: p.lo_sx.length,
+        ton_dau: p.ton_dau, min_kho: p.min_kho
+      });
+    });
+  });
+
+  // Filter
+  if (q) rows = rows.filter(r => r.ten.toLowerCase().includes(q) || r.nhom.toLowerCase().includes(q));
+  if (nFilter === 'old') rows = rows.filter(r => r.days !== null && r.days > 60);
+  else if (nFilter === 'month') rows = rows.filter(r => r.days !== null && r.days <= 30);
+  else if (nFilter === 'nodate') rows = rows.filter(r => !r.ngay || !parseVNDate(r.ngay));
+
+  // Sort by date ascending (FIFO — cũ nhất lên đầu)
+  rows.sort((a,b) => {
+    const da = parseVNDate(a.ngay), db = parseVNDate(b.ngay);
+    if (!da && !db) return 0;
+    if (!da) return 1; if (!db) return -1;
+    return da - db;
+  });
+
+  document.getElementById('ngayCount').textContent = rows.length + ' lô';
+
+  const wrap = document.getElementById('ngayBody');
+  if (!rows.length) {
+    wrap.innerHTML = '<div style="padding:40px;text-align:center;color:var(--ink-4)">Không có lô nào phù hợp</div>';
+    return;
+  }
+
+  if (ngayView === 'lo') {
+    // View: table theo từng lô
+    wrap.innerHTML = `<table style="width:100%;border-collapse:collapse">
+      <thead><tr style="position:sticky;top:0;background:var(--surface);z-index:2">
+        <th style="padding:10px 14px;text-align:left;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:2px solid var(--line)">#</th>
+        <th style="padding:10px 14px;text-align:left;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:2px solid var(--line)">Sản phẩm</th>
+        <th style="padding:10px 14px;text-align:left;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:2px solid var(--line)">Nhóm</th>
+        <th style="padding:10px 14px;text-align:center;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:2px solid var(--line)">Ngày SX</th>
+        <th style="padding:10px 14px;text-align:right;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:2px solid var(--line)">SL lô</th>
+        <th style="padding:10px 14px;text-align:center;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:2px solid var(--line)">Số ngày</th>
+        <th style="padding:10px 14px;text-align:center;font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-4);font-family:var(--mono);border-bottom:2px solid var(--line)">FIFO</th>
+      </tr></thead>
+      <tbody id="ngayTbody"></tbody></table>`;
+    const tbody = document.getElementById('ngayTbody');
+    rows.forEach((r, i) => {
+      const days = r.days;
+      const ageColor = days === null ? 'var(--ink-4)' : days > 60 ? 'var(--red)' : days > 30 ? 'var(--amber)' : 'var(--green)';
+      const ageBadge = days === null ? '<span style="color:var(--ink-5)">—</span>' :
+                       days > 60 ? `<span style="color:var(--red);font-weight:700">${days} ngày ⚠</span>` :
+                       days > 30 ? `<span style="color:var(--amber);font-weight:600">${days} ngày</span>` :
+                       `<span style="color:var(--green)">${days} ngày</span>`;
+      const fifoBadge = r.loIdx === 1 ? '<span style="background:var(--red-bg);color:var(--red);padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;font-family:var(--mono)">XUẤT TRƯỚC</span>' :
+                        r.loIdx === 2 ? '<span style="background:var(--amber-bg);color:var(--amber);padding:2px 8px;border-radius:99px;font-size:10px;font-weight:600;font-family:var(--mono)">Lô 2</span>' :
+                        `<span style="background:var(--paper-2);color:var(--ink-4);padding:2px 8px;border-radius:99px;font-size:10px;font-family:var(--mono)">Lô ${r.loIdx}</span>`;
+      const bg = days > 60 ? 'rgba(181,51,41,.03)' : days > 30 ? 'rgba(184,118,27,.02)' : 'transparent';
+      const tr = document.createElement('tr');
+      tr.style.cssText = `border-bottom:1px solid var(--line);background:${bg}`;
+      tr.innerHTML = `
+        <td style="padding:10px 14px;font-family:var(--mono);font-size:10px;color:var(--ink-4)">${i+1}</td>
+        <td style="padding:10px 14px"><div style="font-weight:600;font-size:13px">${r.ten}</div><div style="font-size:10px;color:var(--ink-4);font-family:var(--mono)">${r.code || '—'}</div></td>
+        <td style="padding:10px 14px"><span style="font-size:11px;color:var(--ink-3);text-transform:uppercase;letter-spacing:.5px;font-family:var(--mono)">${r.nhom}</span></td>
+        <td style="padding:10px 14px;text-align:center"><span style="font-family:var(--mono);font-size:13px;font-weight:600;color:${ageColor}">${r.ngay || '—'}</span></td>
+        <td style="padding:10px 14px;text-align:right"><span style="font-family:var(--mono);font-weight:600">${r.sl.toLocaleString('vi-VN')}</span></td>
+        <td style="padding:10px 14px;text-align:center">${ageBadge}</td>
+        <td style="padding:10px 14px;text-align:center">${fifoBadge}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } else {
+    // View: grouped by product
+    const byProd = {};
+    rows.forEach(r => {
+      if (!byProd[r.ten]) byProd[r.ten] = {ten:r.ten, nhom:r.nhom, code:r.code, rows:[], ton:r.ton_dau, min:r.min_kho};
+      byProd[r.ten].rows.push(r);
+    });
+    let html = '';
+    Object.values(byProd).forEach(g => {
+      const oldest = g.rows[0];
+      const total_lo = g.rows.reduce((s,r)=>s+r.sl, 0);
+      html += `<div style="margin-bottom:16px;border:1px solid var(--line);border-radius:var(--r-2);overflow:hidden">
+        <div style="background:var(--paper-2);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)">
+          <div>
+            <div style="font-weight:700;font-size:14px">${g.ten}</div>
+            <div style="font-size:10px;color:var(--ink-4);font-family:var(--mono);text-transform:uppercase;margin-top:2px">${g.nhom} · ${g.code||'—'}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-family:var(--mono);font-weight:700;font-size:16px">${g.rows.length} lô</div>
+            <div style="font-size:11px;color:var(--ink-4)">Tổng: ${total_lo.toLocaleString('vi-VN')} sp</div>
+          </div>
+        </div>
+        <table style="width:100%;border-collapse:collapse">`;
+      g.rows.forEach((r, i) => {
+        const bg = i === 0 ? 'rgba(181,51,41,.04)' : i%2===0 ? 'transparent' : 'rgba(0,0,0,.01)';
+        const days = r.days;
+        const ageStr = days === null ? '—' : days > 60 ? `<b style="color:var(--red)">${days} ngày ⚠</b>` : `${days} ngày`;
+        html += `<tr style="border-bottom:1px solid var(--line);background:${bg}">
+          <td style="padding:8px 16px;font-family:var(--mono);font-size:10px;color:var(--ink-4);width:60px">Lô ${i+1}</td>
+          <td style="padding:8px 16px;font-family:var(--mono);font-size:13px;font-weight:600;${i===0?'color:var(--red)':''}">${r.ngay||'—'}</td>
+          <td style="padding:8px 16px;text-align:right;font-family:var(--mono);font-weight:600">${r.sl.toLocaleString('vi-VN')} sp</td>
+          <td style="padding:8px 16px;font-size:11px">${ageStr}</td>
+          <td style="padding:8px 16px">${i===0?'<span style="background:var(--red-bg);color:var(--red);padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700">XUẤT TRƯỚC</span>':''}</td>
+        </tr>`;
+      });
+      html += '</table></div>';
+    });
+    wrap.innerHTML = html;
+  }
+}
+
+function exportNgaySX(){
+  const rows = [];
+  PRODS.forEach(p => {
+    if (!p.lo_sx || !p.lo_sx.length) return;
+    p.lo_sx.forEach((lo,i) => {
+      const days = daysSince(lo.d);
+      rows.push([i+1, p.code||'', p.ten, p.nhom, lo.d||'—', lo.q, days!==null?days+'':'—', i===0?'XUẤT TRƯỚC':'Lô '+(i+1)]);
+    });
+  });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet([
+    ['LIFESFOOD — NGÀY SẢN XUẤT BTP / FIFO'],
+    ['Nguồn: datalistv1.xlsx — 30/04/2026'],
+    [],
+    ['Lô #','MÃ SP','TÊN BTP','NHÓM','NGÀY SX','SỐ LƯỢNG','SỐ NGÀY TỒN','FIFO'],
+    ...rows
+  ]);
+  ws['!cols'] = [{wch:5},{wch:10},{wch:36},{wch:18},{wch:13},{wch:12},{wch:14},{wch:14}];
+  ws['!merges'] = [{s:{r:0,c:0},e:{r:0,c:7}},{s:{r:1,c:0},e:{r:1,c:7}}];
+  XLSX.utils.book_append_sheet(wb, ws, 'NGÀY SX FIFO');
+  XLSX.writeFile(wb, `NgaySX_FIFO_LifesFood_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast('✓ Đã xuất danh sách ngày SX FIFO', 'ok');
+}
+
+FIFO_IDX = buildFifoIndex();
+updateFifoKpi();
+buildDrop();
+renderDash();
+renderTon();
+renderLog();
+renderLenh();
+document.getElementById('sbCount').textContent = PRODS.length + ' sản phẩm';
+</script>
+</body>
+</html>
